@@ -9,13 +9,19 @@
 <meta name="description" content="شرح مصوّر لأقسام واو شات والإدارة والمحاسبة والمعرض، مع أمثلة وخطوات حسب صلاحياتك.">
 <link rel="icon" href="/chat/icon-192.png">
 <link rel="preload" href="/chat/fonts/alexandria.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="guide.css?v=5">
+<link rel="stylesheet" href="guide.css?v=6">
 <link rel="stylesheet" href="center.css">
 <script async src="/motion.min.js"></script>
-<script defer src="topics.js?v=3"></script>
-<script defer src="extras.js?v=3"></script>
+<script defer src="topics.js?v=6"></script>
+<script defer src="extras.js?v=6"></script>
 <script defer src="center.js"></script>
-<script defer src="guide.js?v=5"></script>
+<link rel="stylesheet" href="live.css?v=6">
+  <script defer src="live.js?v=6"></script>
+  <script defer src="management/live.js?v=6"></script>
+  <script defer src="accounting/live.js?v=6"></script>
+  <script defer src="showroom/live.js?v=6"></script>
+  <script defer src="chat/live.js?v=6"></script>
+  <script defer src="guide.js?v=6"></script>
 </head>
 <body>
 <header>
@@ -71,8 +77,7 @@
               <svg viewBox="0 0 55 13"><path d="M1 11v-1m3 1V8m3 3V5m3 6V2M16 4q7-6 14 0m-11 3q4-4 8 0m-5 3h2"/><rect x="35" y="2" width="17" height="9" rx="2.5" stroke-width="1.15"/><path d="M54 5.5v2"/><rect x="36.6" y="3.6" width="11" height="5.8" rx="1.25" stroke="none" fill="currentColor"/></svg>
             </div>
             <div class="app-viewport">
-              <div id="page"><img id="screen" alt="" draggable="false" fetchpriority="high"><div id="places"></div><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
-              <video id="movie" hidden playsinline controls preload="none" muted></video>
+              <div id="page"></div>
               <div id="launcher" hidden></div>
             </div>
             <div class="phone-nav" dir="ltr">
@@ -86,7 +91,6 @@
       </div>
       <div class="preview-commands">
         <button id="tour" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg><span></span></button>
-        <a id="zoom" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a6.5 6.5 0 1 0 13 0 6.5 6.5 0 1 0-13 0M15 15l6 6M8 10h5m-2.5-2.5v5"/></svg></a>
       </div>
       <figcaption></figcaption>
     </figure>

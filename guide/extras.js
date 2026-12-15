@@ -146,8 +146,8 @@ extras.chat.conversation=[
 ];
 extras.chat.inbox=[
   'لماذا لا أجد المحادثة؟|اختر «الكل» وجرّب كتابة جزء من الاسم. اضغط «مسح البحث» للعودة إلى القائمة.|كيف أجد رسالة عن الأريكة؟|افتح محادثة سامر، ثم اختر «بحث في الرسائل» واكتب «أريكة».',
-  'Why can’t I find the chat?|Choose All and try part of the name. Tap Clear search to return to the list.|How do I find the message about the sofa?|Open Samer’s chat, choose Search messages and type “أريكة” (sofa).',
-  'Sohbeti neden bulamıyorum?|Tümü’nü seç ve adın bir kısmını yaz. Listeye dönmek için Aramayı temizle’ye dokun.|Kanepeyle ilgili mesajı nasıl bulurum?|Samer ile sohbeti aç. Mesajlarda ara alanına “أريكة” (kanepe) yaz.',
-  'Pourquoi la discussion reste-t-elle introuvable ?|Sélectionnez Toutes et essayez une partie du nom. Touchez « Effacer la recherche » pour retrouver la liste.|Comment retrouver le message sur le canapé ?|Ouvrez la discussion avec Samer. Dans « Rechercher des messages », tapez « أريكة » (canapé).',
-  'Почему я не нахожу чат?|Выберите «Все» и введите часть имени. Нажмите «Очистить поиск», чтобы вернуться к списку.|Как найти сообщение о диване?|Откройте чат с Самером и введите «أريكة» (диван) в поле «Поиск сообщений».'
+  'Why can’t I find the chat?|Choose All and try part of the name. Tap Clear search to return to the list.|How do I find the message about the sofa?|Open Samer’s chat, choose Search messages and type “sofa”.',
+  'Sohbeti neden bulamıyorum?|Tümü’nü seç ve adın bir kısmını yaz. Listeye dönmek için Aramayı temizle’ye dokun.|Kanepeyle ilgili mesajı nasıl bulurum?|Samer ile sohbeti aç. Mesajlarda ara alanına “kanepe” yaz.',
+  'Pourquoi la discussion reste-t-elle introuvable ?|Sélectionnez Toutes et essayez une partie du nom. Touchez « Effacer la recherche » pour retrouver la liste.|Comment retrouver le message sur le canapé ?|Ouvrez la discussion avec Samer. Dans « Rechercher des messages », tapez « canapé ».',
+  'Почему я не нахожу чат?|Выберите «Все» и введите часть имени. Нажмите «Очистить поиск», чтобы вернуться к списку.|Как найти сообщение о диване?|Откройте чат с Самером и введите «диван» в поле «Поиск сообщений».'
 ];

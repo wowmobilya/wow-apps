@@ -32,6 +32,7 @@
     cart:'M2 4h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
     price:'M3 3h9l10 10-9 9L3 12ZM9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0'
   };
+  Object.assign(paths,WowGuide.paths);
   const url=new URL(location.href);
   const source=url.searchParams.get('from')==='mark';
   const key=url.searchParams.get('app');
@@ -46,7 +47,7 @@
   let language=guideLanguages.indexOf(lang),current,revision=0;
   const text=values=>values.split('|')[language];
   const set=(selector,values)=>$(selector).textContent=text(values);
-  const movie=$('#movie'),screen=$('#screen'),zoom=$('#zoom'),question=$('#question');
+  const question=$('#question');
   const href=(target,hash='')=>{
     const dest=new URL('./',location.href);
     dest.searchParams.set('app',target);
@@ -99,7 +100,7 @@
     set('#pdf span','تنزيل PDF|Download PDF|PDF indir|Télécharger PDF|Скачать PDF');
     set('#share span','نسخ رابط الشرح|Copy link|Bağlantıyı kopyala|Copier le lien|Скопировать ссылку');
     $('#address').setAttribute('aria-label',$('#share span').textContent);
-    set('#play span','شاهد فتح الظرف|Watch the reveal|Zarfı izle|Voir l’ouverture|Смотреть видео');
+    set('#play span','شاهد فتح الظرف|Watch the reveal|Zarfı aç|Voir l’ouverture|Открыть конверт');
     set('#try label','جرّب زيادة الرصيد من 18 نقطة|Try adding to 18 points|18 puana eklemeyi dene|Ajoutez des points à 18|Добавьте к 18 баллам');
   }
   function explain(topic){
@@ -121,29 +122,9 @@
     const result='+'+fmt(extra)+'  ·  '+fmt(balance)+' '+text('نقطة|points|puan|points|балл.')+'  ·  '+fmt(award)+' '+text('دولار إضافي|USD earned|USD ödül|USD gagnés|долл. награды');
     $('#total').textContent=result;$('#gain').setAttribute('aria-valuetext',result);
   }
-  // Coordinates refer to controls in the sample captures, never to a signed-in workspace.
-  const targets={
-    chat:{
-      conversation:[[8,96.5,'send'],[93,4,'inbox']],inbox:[[72,18,'send'],[89,33,'conversation']],
-      moment:[[22,19,'play'],[50,80,'progress']],board:[[76,24,'progress']],
-      progress:[[77,46,'focus']],manage:[[65,48,'focus']],devices:[[80,82,'focus']],permissions:[[80,58,'focus']]
-    },
-    accounting:{
-      daily:[[17,36,'invoices'],[15,64,'payment'],[45,64,'statement']],
-      invoices:[[73,73,'payment']],payment:[[86,75,'focus']],statement:[[83,59,'focus']]
-    },
-    management:{
-      home:[[17,25,'subscription'],[76,61,'access'],[26,61,'devices']],
-      subscription:[[52,61,'access']],access:[[77,57,'focus']],devices:[[78,63,'focus']]
-    },
-    showroom:{
-      catalog:[[90,4,'sale'],[61,71,'focus']],sale:[[19,67,'cart'],[20,38,'catalog']],
-      cart:[[56,81,'invoice'],[26,10,'catalog'],[72,10,'invoice']],invoice:[[77,81,'focus']]
-    }
-  };
-  const glass=$('.glass'),panel=$('#page'),places=$('#places'),tour=$('#tour');
+  const glass=$('.glass'),panel=$('#page'),tour=$('#tour');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let playing=false,timer=0,transition=0,departing,animations=[],previousUrl,press;
+  let playing=false,timer=0,previousUrl,press;
 
   const viewport=$('.app-viewport'),launcher=$('#launcher');
   const home=$('#phoneHome'),recent=$('#recentApps'),phoneBack=$('#phoneBack');
@@ -164,43 +145,6 @@
     timeUpdate=setTimeout(updateTime,60000-(now.getTime()%60000));
   }
 
-  // A larger view always stays inside the same device. Never request the visitor's camera.
-  let magnified=false,offsetX=0,offsetY=0;
-  const zoomLabel='تكبير الشاشة|Zoom in|Yakınlaştır|Agrandir|Увеличить';
-  const resetLabel='تصغير الشاشة|Zoom out|Uzaklaştır|Réduire|Уменьшить';
-  function viewLabels(){
-    const label=text(magnified?resetLabel:zoomLabel);
-    zoom.title=label;zoom.setAttribute('aria-label',label);
-    zoom.querySelector('path').setAttribute('d','M10 17a7 7 0 1 0 0-14 7 7 0 1 0 0 14M15 15l6 6M7 10h6'+(magnified?'':'M10 7v6'));
-    if(magnified)set('figcaption','اسحب لاستكشاف الصورة · انقر للتصغير|Drag to pan · Tap to zoom out|Kaydırarak incele · Dokunarak küçült|Faites glisser · Touchez pour réduire|Перетащите экран · Нажмите для сброса');
-    else set('figcaption','اسحب للتنقّل · بيانات تجريبية|Swipe to explore · Arabic demo|Kaydırarak keşfet · Arapça örnek|Balayez pour explorer · Démo en arabe|Листайте экраны · Пример на арабском');
-  }
-  function pan(x,y){
-    offsetX=Math.max(-50,Math.min(50,x));
-    offsetY=Math.max(-50,Math.min(50,y));
-    screen.style.transform='translate('+offsetX+'%,'+offsetY+'%) scale(2)';
-  }
-  function resetZoom(){
-    press=null;
-    magnified=false;
-    viewport.classList.remove('magnified','dragging');
-    screen.style.removeProperty('transform');places.hidden=false;
-    viewLabels();
-  }
-  function magnify(x,y){
-    if(magnified){resetZoom();return}
-    if(glass.getAttribute('aria-busy')==='true')return;
-    toggleTour(false);resumeScreen();stopMovie();endTransition();
-    magnified=true;places.hidden=true;
-    viewport.classList.add('magnified');
-    pan(2*(50-x),2*(50-y));
-    viewLabels();
-  }
-  zoom.onclick=e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
-    e.preventDefault();
-    magnify(50,50);
-  };
   function phoneLabels(){
     for(const [btn,label] of [
       [home,'الرئيسية|Home|Ana ekran|Accueil|Главный экран'],
@@ -218,20 +162,12 @@
     panel.hidden=false;
     $('#captionText').textContent=topics[current].rows[language][0];
     $('#pos').hidden=false;
-    glass.setAttribute('aria-label',screen.alt);
+    glass.setAttribute('aria-label',text(names[app])+' · '+topics[current].rows[language][0]);
     for(const btn of [home,recent])btn.setAttribute('aria-expanded','false');
   }
   function openLauncher(mode){
-    if(demonstrating){
-      cancelDemo();
-      screen.src=app+'/'+topics[current].id+'.png';
-      screen.alt=text(names[app])+' · '+topics[current].rows[language][0];
-      demoLabel();
-      hotspots(topics[current]);
-    }
     toggleTour(false);
-    resetZoom();
-    stopMovie();
+    live.close(false);
     endTransition();
     panel.hidden=true;
     const grid=document.createElement('div');
@@ -249,12 +185,12 @@
       const id=isHome?guides[name][0].id:recentApps.get(name);
       const topic=guides[name].find(t=>t.id===id);
       image.alt='';image.draggable=false;
-      image.src=isHome?appIcon(name):name+'/'+id+'.png';
+      image.src=appIcon(name);
       btn.type='button';
       btn.title=text(names[name])+(isHome?'':' · '+topic.rows[language][0]);
       btn.setAttribute('aria-label',btn.title);
       btn.dataset.open=name;
-      label.textContent=text(compact[name]);
+      label.textContent=isHome?text(compact[name]):btn.title;
       btn.append(image,label);
       btn.onclick=()=>{glass.focus({preventScroll:true});visit(name,id)};
       grid.append(btn);
@@ -270,10 +206,8 @@
   }
   function stepBack(){
     toggleTour(false);
-    if(magnified){resetZoom();return}
     if(!launcher.hidden){resumeScreen();return}
-    if(!movie.hidden){stopMovie();return}
-    if(topics[current].id==='inbox'&&demoStep){sendButton.click();return}
+    if(live.close())return;
     const previous=trail.pop();
     if(previous)visit(previous.app,previous.id,-1,false,true);
     else openLauncher('home');
@@ -297,223 +231,90 @@
       timer=setTimeout(()=>move(1,true),5500);
     }
   }
-  function endTransition(){
-    for(const a of animations)a.cancel();
-    animations=[];departing?.remove();departing=null;
-    panel.style.removeProperty('transform');
-    panel.style.removeProperty('opacity');
-  }
-  function slide(el,from,to,opacity){
-    const frames=['translateX('+from+'%)','translateX('+to+'%)'];
-    if(window.Motion?.animate) {
-      const clip=Motion.animate(el,{transform:frames,opacity},{duration:.34,ease:[.19,.73,.2,1]});
-      animations.push({cancel:()=>clip.stop()});
-    }else if(el.animate){
-      animations.push(el.animate({transform:frames,opacity},{duration:340,easing:'cubic-bezier(.19,.73,.2,1)'}));
-    }
-  }
 
   const sendButton=$('#sendDemo');
-  let demoStep=0,demoEpoch=0,sampleTimer,demonstrating=false;
-  function demoLabel(){
-    const id=topics[current].id;
-    sendButton.hidden=app!=='chat'||!['conversation','inbox'].includes(id);
-    sendButton.setAttribute('aria-disabled',String(demonstrating));
-    const search=demoStep?'مسح البحث|Clear search|Aramayı temizle|Effacer la recherche|Сбросить поиск':'جرّب البحث عن سامر|Find Samer|Samer’i ara|Chercher Samer|Найти Самера';
-    const send=demoStep===2?'إعادة التجربة|Replay demo|Tekrar dene|Rejouer|Повторить':'جرّب إرسال الرسالة|Try sending|Göndermeyi dene|Simuler l’envoi|Попробовать отправку';
-    set('#sendDemo span',id==='inbox'?search:send);
-    $('#sendDemo path').setAttribute('d',id==='inbox'?paths.search:'M3 4l18 8-18 8 3-8zm3 8h15');
-  }
-  function cancelDemo(){
-    clearTimeout(sampleTimer);
-    demoEpoch++;
-    panel.classList.remove('typing');
-    demonstrating=false;
-    demoStep=0;
-    screen.classList.remove('sample-arrives');
-  }
-  async function sampleFrame(file,step,epoch){
-    const image=new Image();
-    image.src='chat/'+file+'.png';
-    try{await image.decode()}catch{
-      if(epoch===demoEpoch){
-        demonstrating=false;panel.classList.remove('typing');demoLabel();
-        set('#status','تعذّر عرض المثال. أعد المحاولة.|Could not load. Try again.|Yeniden deneyin.|Réessayez.|Попробуйте ещё раз.');
-      }
-      return false;
+  const live=WowGuide.create({panel,navigate:visit,back:stepBack,icon,pause:()=>{if(playing)toggleTour(false)},
+    action(label,id){
+      sendButton.hidden=!label;
+      sendButton.querySelector('span').textContent=label||'';
+      sendButton.querySelector('path').setAttribute('d',paths[id==='inbox'?'search':'send']);
     }
-    if(epoch!==demoEpoch)return false;
-    demoStep=step;
-    panel.classList.toggle('typing',file==='sent');
-    screen.src=image.src;
-    screen.classList.remove('sample-arrives');
-    void screen.offsetWidth;
-    screen.classList.add('sample-arrives');
-    demonstrating=step===1&&topics[current].id==='conversation';
-    demoLabel();
-    hotspots(topics[current]);
-    const description={
-      sent:'وصلت الرسالة في المثال · سامر يكتب…|Demo delivered · Samer is typing…|Örnek iletildi · Samer yazıyor…|Exemple remis · Samer écrit…|Пример доставлен · Самер печатает…',
-      reply:'ردّ سامر · تمّ تأكيد الموعد|Samer confirmed the time|Samer saati doğruladı|Samer a confirmé l’heure|Самер подтвердил время',
-      'inbox-search':'نتيجة واحدة · سامر حسن|One result · Samer Hassan|Bir sonuç · Samer Hassan|Un résultat · Samer Hassan|Один результат · Самер Хасан'
-    }[file];
-    if(description){
-      set('#captionText',description);
-      screen.alt=text(description);
-    }else{
-      $('#captionText').textContent=topics[current].rows[language][0];
-      screen.alt=text(names[app])+' · '+$('#captionText').textContent;
-    }
-    glass.setAttribute('aria-label',screen.alt);
-    return true;
-  }
-  sendButton.onclick=async()=>{
-    if(demonstrating||sendButton.hidden||glass.getAttribute('aria-busy')==='true')return;
-    toggleTour(false);resumeScreen();resetZoom();endTransition();
-    viewport.scrollIntoView({block:'nearest'});
-    const epoch=++demoEpoch;
-    demonstrating=true;demoLabel();
-    if(topics[current].id==='inbox'){
-      await sampleFrame(demoStep?'inbox':'inbox-search',demoStep?0:1,epoch);
-      return;
-    }
-    if(demoStep===2){
-      if(!await sampleFrame('conversation',0,epoch))return;
-      demonstrating=true;demoLabel();
-    }
-    const reducedMotion=reduced.matches||root.dataset.wfMotion==='reduced';
-    if(reducedMotion){await sampleFrame('reply',2,epoch);return}
-    const send=async()=>{
-      if(!await sampleFrame('sent',1,epoch)||epoch!==demoEpoch)return;
-      sampleTimer=setTimeout(()=>sampleFrame('reply',2,epoch),1250);
-    };
-    sampleTimer=setTimeout(send,130);
+  });
+  sendButton.onclick=()=>{
+    toggleTour(false);resumeScreen();
+    live.shortcut();
+    glass.scrollIntoView({block:'nearest'});
   };
-
-  function hotspots(topic){
-    places.replaceChildren();
-    let points=targets[app][topic.id]||[];
-    if(topic.id==='conversation'&&demoStep)points=points.filter(p=>p[2]!=='send');
-    if(topic.id==='inbox'&&demoStep)points=[[9,18,'send'],[89,33,'conversation']];
-    for(const [x,y,action] of points){
-      const btn=document.createElement('button');
-      btn.type='button';
-      if(action==='send'||(topic.id==='conversation'&&action==='inbox'))btn.className='control-hint';
-      btn.style.left=x+'%';btn.style.top=y+'%';
-      btn.title=action==='focus'?text(zoomLabel):action==='send'?sendButton.textContent:action==='play'?$('#play').textContent:topics.find(t=>t.id===action).rows[language][0];
-      btn.setAttribute('aria-label',btn.title);
-      btn.onclick=()=>{
-        glass.focus({preventScroll:true});
-        if(action==='focus'){magnify(x,y);return}
-        if(action==='send'){sendButton.click();return}
-        if(action==='play')$('#play').click();else visit(app,action,1);
-      };
-      places.append(btn);
+  let animation;
+  function endTransition(){animation?.cancel();animation=null}
+  function present(topic,direction){
+    endTransition();
+    live.render(app,topic.id,lang,language,text,text(names[app]),topics);
+    glass.setAttribute('aria-busy','false');
+    set('figcaption','جرّب الأزرار داخل الهاتف · بيانات تجريبية|Try the phone controls · Sample data|Düğmeleri deneyin · Örnek veriler|Testez les commandes · Données fictives|Нажимайте кнопки · Демо-данные');
+    if(direction && !reduced.matches && root.dataset.wfMotion!=='reduced' && panel.animate){
+      const dx=direction*(root.dir==='rtl'?-1:1)*18;
+      animation=panel.animate([{transform:'translateX('+dx+'%)',opacity:.55},{transform:'none',opacity:1}],
+        {duration:205,easing:'cubic-bezier(.18,.73,.25,1)'});
     }
   }
-  async function present(topic,direction){
-    const epoch=++transition;
-    endTransition();
-    places.replaceChildren();
-    const src=app+'/'+topic.id+'.png';
-    zoom.href=src;
-    const animate=direction&&!document.hidden&&!reduced.matches&&root.dataset.wfMotion!=='reduced'&&screen.naturalWidth;
-    if(animate){
-      departing=screen.cloneNode(false);
-      departing.removeAttribute('id');departing.alt='';departing.className='departing';
-      viewport.append(departing);
+  // Keep rapid touch navigation in memory even when the browser throttles history.
+  let syncTimer;
+  function syncUrl(dest,replace=false){
+    clearTimeout(syncTimer);
+    try{
+      if(replace)history.replaceState(null,'',dest);else history.pushState(null,'',dest);
+    }catch{
+      syncTimer=setTimeout(()=>{
+        try{history.replaceState(null,'',dest);previousUrl=location.href}catch{}
+      },800);
     }
-    screen.src=src;
-    glass.setAttribute('aria-busy','true');
-    try{await screen.decode()}catch{
-      if(epoch===transition){endTransition();glass.setAttribute('aria-busy','false');toggleTour(false);
-        set('#status','تعذّر عرض الصورة. أعد تحميل الدليل.|Image unavailable. Reload the guide.|Görsel yüklenemedi. Sayfayı yenile.|Image indisponible. Rechargez le guide.|Обновите страницу, чтобы загрузить изображение.')}
-      return;
-    }
-    if(epoch!==transition)return;
-    glass.setAttribute('aria-busy','false');
-    hotspots(topic);
-    if(departing){
-      const sign=direction*(root.dir==='rtl'?-1:1);
-      slide(departing,0,-30*sign,[1,0]);
-      slide(panel,sign*90,0,[.8,1]);
-      setTimeout(()=>{if(epoch===transition)endTransition()},355);
-    }
-    if(playing)toggleTour(true);
   }
   function visit(target,id,direction=1,auto=false,back=false){
     resumeScreen();
     if(!auto)toggleTour(false);
     const dest=href(target,id);
-    if(dest===location.href){resetZoom();return}
+    if(app===target&&id===topics[current].id){live.close();return}
     if(!back){
       trail.push({app,id:topics[current].id});
       if(trail.length>40)trail.shift();
     }
-    try{
-      if(auto)history.replaceState(null,'',dest);else history.pushState(null,'',dest);
-    }catch{
-      toggleTour(false);
-      location.assign(dest);
-      return;
-    }
-    route(direction);
+    syncUrl(dest,auto);
+    route(direction,dest);
   }
   function move(by,auto=false){visit(app,advance(by).id,by,auto)}
-  function route(direction){
+  function route(direction,dest=location.href){
     previousUrl=location.href;
-    const url=new URL(location.href),key=url.searchParams.get('app'),code=url.searchParams.get('lang');
+    const url=new URL(dest),key=url.searchParams.get('app'),code=url.searchParams.get('lang');
     const target=Object.hasOwn(guides,key)?key:'chat';
     const languageChanged=guideLanguages.includes(code)&&code!==lang;
     if(languageChanged){lang=code;language=guideLanguages.indexOf(lang)}
     if(app!==target||languageChanged){
       app=target;topics=guides[app];navigation();
     }
-    display(direction);
+    display(direction,url.hash);
   }
   $('#prevScreen').onclick=()=>move(-1);
   $('#nextScreen').onclick=()=>move(1);
   tour.onclick=()=>{
-    if(!playing){stopMovie();toggleTour(true);move(1,true)}else toggleTour(false);
+    if(!playing){toggleTour(true);move(1,true)}else toggleTour(false);
   };
   glass.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();stepBack();return}
-    if(magnified&&e.key.startsWith('Arrow')){
-      e.preventDefault();
-      pan(offsetX+(e.key==='ArrowLeft'?15:e.key==='ArrowRight'?-15:0),offsetY+(e.key==='ArrowUp'?15:e.key==='ArrowDown'?-15:0));return;
-    }
-    if(!movie.hidden||!launcher.hidden||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    if(e.target!==glass||live.open()||!launcher.hidden||!['ArrowLeft','ArrowRight'].includes(e.key))return;
     e.preventDefault();move((e.key==='ArrowRight'?1:-1)*(root.dir==='rtl'?-1:1));
   });
   glass.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||!movie.hidden||!launcher.hidden||!viewport.contains(e.target)||e.target.closest('button'))return;
-    press=[e.clientX,e.clientY,offsetX,offsetY,false];glass.setPointerCapture(e.pointerId);
-  });
-
-  function releaseTouch(){
     press=null;
-    viewport.classList.remove('dragging');
-  }
-  glass.addEventListener('pointermove',e=>{
-    if(!magnified||!press||!e.isPrimary)return;
-    const dx=e.clientX-press[0],dy=e.clientY-press[1];
-    if(Math.hypot(dx,dy)>5)press[4]=true;
-    if(press[4]){
-      viewport.classList.add('dragging');
-      pan(press[2]+100*dx/viewport.clientWidth,press[3]+100*dy/viewport.clientHeight);
-    }
+    if(!e.isPrimary||live.open()||!launcher.hidden||!viewport.contains(e.target)||e.target.closest('button,select,label,input,textarea,a'))return;
+    press=[e.clientX,e.clientY];
   });
-  glass.addEventListener('pointercancel',releaseTouch);
-  glass.addEventListener('lostpointercapture',releaseTouch);
+  glass.addEventListener('pointercancel',()=>{press=null});
   glass.addEventListener('pointerup',e=>{
     if(!press||!e.isPrimary)return;
-    const dx=e.clientX-press[0],dy=e.clientY-press[1],moved=press[4];
-    releaseTouch();
-    if(demonstrating&&Math.hypot(dx,dy)<7)return;
-    if(!moved&&Math.hypot(dx,dy)<7){
-      const bounds=viewport.getBoundingClientRect();
-      magnify(100*(e.clientX-bounds.x)/bounds.width,100*(e.clientY-bounds.y)/bounds.height);
-    }else if(!magnified&&Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy)*1.4)move((dx>0?1:-1)*(root.dir==='rtl'?1:-1));
+    const dx=e.clientX-press[0],dy=e.clientY-press[1];
+    press=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)move((dx>0?1:-1)*(root.dir==='rtl'?1:-1));
   });
   document.addEventListener('click',e=>{
     const link=e.target.closest('.suite a,#topics a,#next');
@@ -525,10 +326,11 @@
     visit(name,id,fromBottom||name!==app||topics.findIndex(t=>t.id===id)>=current?1:-1);
     if(fromBottom){question.focus({preventScroll:true});$('figure').scrollIntoView({block:'nearest'})}
   });
-  function stopWhenHidden(){movie.pause();toggleTour(false);endTransition()}
+  function stopWhenHidden(){toggleTour(false);endTransition()}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWhenHidden()});
   window.addEventListener('pagehide',stopWhenHidden);
   function restore(){if(previousUrl!==location.href){
+    clearTimeout(syncTimer);
     toggleTour(false);
     const last=trail.at(-1);
     if(last&&href(last.app,last.id)===location.href)trail.pop();
@@ -538,20 +340,13 @@
   window.addEventListener('popstate',restore);
   window.addEventListener('hashchange',restore);
   reduced.addEventListener?.('change',stopWhenHidden);
-  function stopMovie(){
-    movie.pause();movie.hidden=true;panel.hidden=false;
-    if(movie.hasAttribute('src')){movie.removeAttribute('src');movie.load();}
-  }
-  function display(direction=0){
+  function display(direction=0,hash=location.hash){
     ++revision;
-    cancelDemo();
-    resetZoom();
+    live.dispose();
     resumeScreen();
-    stopMovie();
-    const found=topics.findIndex(t=>t.id===location.hash.slice(1));
+    const found=topics.findIndex(t=>t.id===hash.slice(1));
     current=found<0?0:found;
     const topic=topics[current];
-    demoLabel();
     recentApps.delete(app);
     recentApps.set(app,topic.id);
     const [title,heading,one,two,three,note]=topic.rows[language];
@@ -566,8 +361,7 @@
     $('#status').textContent='';$('#address').hidden=true;
     $('#play').hidden=topic.id!=='moment';
     $('#try').hidden=topic.id!=='progress';calculate();
-    screen.alt=text(names[app])+' · '+title;
-    glass.setAttribute('aria-label',screen.alt);
+    glass.setAttribute('aria-label',text(names[app])+' · '+topics[current].rows[language][0]);
     $('#captionText').textContent=title;
     $('#pos').textContent=(current+1)+' / '+topics.length;
     $('#nextScreen').setAttribute('aria-label',text('التالي|Next|Sonraki|Suite|Далее')+' · '+advance(1).rows[language][0]);
@@ -576,7 +370,6 @@
     $('#tour').title=text('شاهد الأقسام بالتتابع|View topics in order|Konuları sırayla göster|Parcourir les rubriques|Обзор разделов');
     present(topic,direction);
     explain(topic);
-    movie.setAttribute('aria-label',heading);
     for(const [i,a] of [...$('#topics').children].entries()){
       if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
     }
@@ -601,32 +394,23 @@
       set('#status','حدّد الرابط وانسخه|Select and copy|Seçip kopyala|Sélectionnez et copiez|Выделите и скопируйте');
     }
   };
-  $('#play').onclick=async()=>{
-    toggleTour(false);resumeScreen();resetZoom();endTransition();
-    const at=++revision;
-    if(!movie.getAttribute('src'))movie.src='chat/WOW-FURNITURE-100.mp4';
-    else movie.currentTime=0;
-    movie.poster=screen.src;
-    movie.hidden=false;panel.hidden=true;
-    movie.scrollIntoView({block:'nearest'});
-    try{await movie.play()}catch{
-      if(at!==revision)return;
-      stopMovie();
-      const link=document.createElement('a');
-      link.href='chat/WOW-FURNITURE-100.mp4';link.textContent='MP4';
-      $('#status').replaceChildren(link);
-    }
+  $('#play').onclick=()=>{
+    toggleTour(false);resumeScreen();live.close(false);
+    $('#page .reward .primary')?.click();
+    glass.scrollIntoView({block:'nearest'});
   };
   $('#gain').oninput=()=>{toggleTour(false);calculate()};
   function selectLanguage(next){
     lang=next;language=guideLanguages.indexOf(lang);
     try{localStorage.setItem('wow-download-lang',lang)}catch{}
-    history.replaceState(null,'',href(app,topics[current].id));
-    toggleTour(false);previousUrl=location.href;navigation();display();
+    syncUrl(href(app,topics[current].id),true);
+    const mode=launcher.hidden?null:launcher.dataset.mode;
+    toggleTour(false);previousUrl=location.href;navigation();display(0,'#'+topics[current].id);
+    if(mode)openLauncher(mode);
   }
   const renderCommands=guideCommands({text,selectLanguage,onPause:stopWhenHidden,
     topics:()=>topics,current:()=>current,app:()=>app});
   navigation();display();
-  history.replaceState(null,'',href(app,topics[current].id));
+  syncUrl(href(app,topics[current].id),true);
   previousUrl=location.href;
 })();

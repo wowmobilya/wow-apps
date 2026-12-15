@@ -66,15 +66,8 @@ figure::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/c
 #media::after{content:"";position:absolute;width:3px;height:10%;left:-4px;top:24%;z-index:-1;border-radius:2px 0 0 2px;background:linear-gradient(#9a9fa1,#505656 20%,#6b7678 90%,#454c51);box-shadow:0 12cqw 0 #5b6366,calc(100cqw + 17px) 7cqw 0 #555f61}
 .glass{position:relative;isolation:isolate;overflow:hidden;border-radius:25px;background:#f5f8f9;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 1px #06090a}
 .glass:focus-visible{outline-color:#dda94d;outline-offset:2px}
-#page,#screen,#movie,.departing{position:absolute;display:block;inset:0;width:100%;height:100%;object-fit:cover}
+#page{position:absolute;display:block;inset:0;width:100%;height:100%;object-fit:cover}
 #page{background:#f5f8f9}
-#screen,.departing{pointer-events:none}
-#movie{background:#101a1d;touch-action:auto}
-.departing{z-index:2}
-#places button{position:absolute;width:44px;height:44px;min-height:44px;translate:-50% -50%;border-radius:50%;color:white}
-#places button:before,#places button:after{content:"";position:absolute;border-radius:100%}
-#places button:before{width:11px;height:11px;background:var(--brand);border:2px solid white;box-shadow:0 0 0 1px var(--brand),0 2px 6px #0f393f55}
-#places button:after{width:25px;height:25px;border:2px solid var(--brand);background:#ffffff33;box-shadow:0 0 0 2px #ffffff88}
 .flip,.preview-commands>*{border-radius:50%;background:var(--paper);height:44px;min-width:44px;color:var(--brand);box-shadow:0 3px 15px #08212812}
 .flip svg{width:19px}
 [dir=rtl] .flip svg{transform:rotate(180deg)}
@@ -84,16 +77,14 @@ figure::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/c
 #tour[aria-pressed=true]{background:var(--brand);color:white}
 #tour[aria-pressed=true]::after{content:"";position:absolute;inset:0;z-index:-1;background:#ffffff26;transform-origin:left}
 [dir=rtl] #tour[aria-pressed=true]::after{transform-origin:right}
-@media(hover:hover){.flip:hover,#tour:not([aria-pressed=true]):hover,#zoom:hover{background:var(--brand);color:white}}
+@media(hover:hover){.flip:hover,#tour:not([aria-pressed=true]):hover{background:var(--brand);color:white}}
 @media(prefers-reduced-motion:no-preference){
-  html:not([data-wf-motion=reduced]) #places button:after{animation:tapHint 1.8s ease-out 2}
   html:not([data-wf-motion=reduced]) #tour.running::after{animation:timer 5.5s linear both}
 }
-@keyframes tapHint{0%{scale:.52;opacity:.95}85%,100%{scale:1.35;opacity:0}}
 @keyframes timer{from{transform:scaleX(0)}}
 figcaption{text-align:center;color:var(--muted);font-size:.76rem;line-height:1.6;margin-top:0}
 noscript p{padding:30px}
-@media(hover:hover){a:not([aria-current]):not(#zoom):hover,#share:hover{background:var(--faint);color:var(--brand)}.primary:hover{filter:brightness(1.08)}}
+@media(hover:hover){a:not([aria-current]):hover,#share:hover{background:var(--faint);color:var(--brand)}.primary:hover{filter:brightness(1.08)}}
 @media(max-width:1120px){
   article{grid-template-columns:minmax(0,1fr) minmax(300px,40%)}#media{width:clamp(184px,26svh,204px)}
 }
@@ -209,10 +200,7 @@ noscript p{padding:30px}
 #launcher img{display:block;width:23cqw;height:23cqw;object-fit:contain;background:white;border-radius:31%;box-shadow:0 3px 9px #06142438;border:1px solid #fff9}
 #launcher[data-mode=home] .app-grid{background:#0b2c4578;border-radius:10cqw;padding:7cqw 1cqw;border:1px solid #ffffff42}
 #launcher[data-mode=recent] .app-grid{gap:4cqw 1cqw}
-#launcher[data-mode=recent] img{width:35cqw;height:73cqw;object-fit:cover;border-radius:5cqw}
 #launcher[data-mode=recent] button:only-child{grid-column:1/-1}
-#launcher[data-mode=recent] button:only-child img{width:68cqw;height:145cqw}
-#launcher[data-mode=recent] span{max-width:39cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #launcher button img{pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
   html:not([data-wf-motion=reduced]) #launcher:not([hidden]) .app-grid{animation:openApps .26s cubic-bezier(.16,.75,.27,1)}
@@ -220,32 +208,7 @@ noscript p{padding:30px}
 }
 @keyframes openApps{from{opacity:.55;transform:translateY(5%) scale(.94)}}
 
-.app-viewport{cursor:zoom-in}
-.app-viewport.magnified{touch-action:none;cursor:grab}
-.app-viewport.dragging{cursor:grabbing}
-#movie,#launcher{cursor:auto}
-@media(prefers-reduced-motion:no-preference){
-  html:not([data-wf-motion=reduced]) .app-viewport.magnified:not(.dragging) #screen{transition:transform .19s cubic-bezier(.19,.73,.2,1)}
-}
-#sendDemo svg{stroke:currentColor;fill:none}
-[dir=rtl] #sendDemo svg{transform:scaleX(-1)}
-#sendDemo[aria-disabled=true]{opacity:.7;cursor:progress}
-
-#places .control-hint:before{display:none}
-#places .control-hint:after{width:24px;height:24px;border:2px solid var(--brand);background:transparent;box-shadow:0 0 0 1px #ffffffcc}
 .scene-title strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-@media(prefers-reduced-motion:no-preference){
-  html:not([data-wf-motion=reduced]) #screen.sample-arrives{animation:arrive .18s ease-out}
-}
-@keyframes arrive{from{opacity:.83}to{opacity:1}}
-
-.typing-dots{display:none;position:absolute;top:65%;right:3%;pointer-events:none;gap:3px;background:#fff;padding:7px 9px;border-radius:10px 3px 10px 10px;box-shadow:0 1px 2px #0e293516}
-#page.typing .typing-dots{display:flex}
-.magnified #page.typing .typing-dots{display:none}
-.typing-dots i{width:4px;aspect-ratio:1;border-radius:50%;background:var(--brand)}
-@media(prefers-reduced-motion:no-preference){
-  html:not([data-wf-motion=reduced]) .typing-dots i{animation:compose .64s ease-in-out 2}
-  html:not([data-wf-motion=reduced]) .typing-dots i:nth-child(2){animation-delay:.09s}
-  html:not([data-wf-motion=reduced]) .typing-dots i:last-child{animation-delay:.18s}
-}
-@keyframes compose{0%,70%,100%{opacity:.46}35%{transform:translateY(-3px);opacity:1}}
+[dir=rtl] #sendDemo svg{transform:scaleX(-1)}
+#launcher[data-mode=recent] button{background:#ffffff19;border-radius:6cqw;padding:3cqw 1cqw}
+#launcher[data-mode=recent] button span{max-width:100%;text-wrap:balance}
