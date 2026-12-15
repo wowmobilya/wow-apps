@@ -45,18 +45,31 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
     const y=box.bottom-Math.min(6,box.height*.22);
     const top=bounds.top+(target.closest('.sheet-title')?0:port.querySelector('.sheet-title')?.offsetHeight||0);
     finger.hidden=y<top||y>bounds.bottom+1;
+    if(finger.hidden||!base.width||!base.height)return;
     const size=finger.offsetWidth;
     const margin=Math.ceil(size*.93);
-    finger.style.left=Math.round(Math.min(base.width-margin,Math.max(margin*.6,x)))+'px';
-    finger.style.top=Math.round(Math.min(base.height-size,y-base.top))+'px';
+    // Keep the pointer inside the panel even between a resize and the next frame.
+    finger.style.left=100*Math.min(base.width-margin,Math.max(margin*.6,x))/base.width+'%';
+    finger.style.top=100*Math.min(base.height-size,y-base.top)/base.height+'%';
   }
   function reposition(){if(!positionFrame)positionFrame=requestAnimationFrame(position)}
   // On a short screen the next target may be below the visible part of the phone.
   // Follow explicit actions only. Opening a page or browsing text never moves it.
   function reveal(){
     if(!visible(target))return;
-    const view=window.visualViewport,top=(view?.offsetTop||0)+document.querySelector('header').getBoundingClientRect().bottom+6;
-    const bottom=(view?.offsetTop||0)+(view?.height||innerHeight)-20;
+    const view=window.visualViewport,offset=view?.offsetTop||0;
+    const header=document.querySelector('header'),style=getComputedStyle(header);
+    const overlap=style.position==='sticky'?header.offsetHeight+parseFloat(style.top):0;
+    const top=Math.max(offset,overlap)+6,end=offset+(view?.height||innerHeight);
+    const phone=panel.closest('#media').getBoundingClientRect();
+    // When the whole phone fits, keep the same view throughout the lesson.
+    if(phone.height<=end-top-6){
+      if(phone.top<top-1||phone.bottom>end-5){
+        window.scrollBy({top:phone.top-top-(end-6-top-phone.height)/2,behavior:'instant'});
+      }
+      return;
+    }
+    const bottom=end-20;
     const box=target.getBoundingClientRect(),hint=bar.getBoundingClientRect();
     const start=box.bottom-hint.top<bottom-top?hint.top:box.top;
     if(box.bottom>bottom||start<top){
