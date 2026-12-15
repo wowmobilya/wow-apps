@@ -4,12 +4,12 @@
   const root=document.documentElement;
   const names={
     management:'واو للإدارة|WOW Management|WOW Yönetim|WOW Gestion|WOW Управление',
-    chat:'واو شات|WOW CHAT|WOW Sohbet|WOW Chat|WOW Чат',
+    chat:'واو شات|WOW Chat|WOW Sohbet|WOW Chat|WOW Чат',
     accounting:'واو المحاسبة|WOW Accounting|WOW Muhasebe|WOW Comptabilité|WOW Бухгалтерия',
-    showroom:'واو المعرض|WOW Showroom|WOW Galeri|WOW Showroom|WOW Салон'
+    showroom:'واو المعرض|WOW Showroom|WOW Mağaza|WOW Showroom|WOW Салон'
   };
-  const compact={management:'الإدارة|Management|Yönetim|Gestion|Управление',chat:'شات|Chat|Sohbet|Chat|Чат',
-    accounting:'المحاسبة|Accounting|Muhasebe|Comptabilité|Учёт',showroom:'المعرض|Showroom|Galeri|Showroom|Салон'};
+  const compact={management:'الإدارة|Manage|Yönetim|Gestion|Управление',chat:'شات|Chat|Sohbet|Chat|Чат',
+    accounting:'المحاسبة|Accounting|Muhasebe|Comptabilité|Бухгалтерия',showroom:'المعرض|Showroom|Mağaza|Showroom|Салон'};
   const roles={
     owner:'لصاحب الشركة|For company owners|Şirket sahibi|Propriétaire|Для владельца',
     worker:'للعامل|For employees|Çalışanlar|Salariés|Для сотрудников',
@@ -68,10 +68,10 @@
     const download=(source&&app!=='management'?'https://markrobot.wowfurniture.com.tr/wow/':'/')+'?lang='+lang+'#'+app;
     document.querySelectorAll('.center').forEach(a=>a.href=download);
     const name=text(names[app]);
-    set('.back span','التنزيل|Download|İndir|Télécharger|Скачать');
+    set('.back span','تنزيل التطبيق|Get the app|Uygulamayı indir|Télécharger l’application|Скачать приложение');
+    $('.back').title=$('.back span').textContent;
     $('.back').setAttribute('aria-label',$('.back span').textContent+' · '+name);
-    $('#locale').value=lang;
-    $('#locale').setAttribute('aria-label',text('اللغة|Language|Dil|Langue|Язык'));
+    renderCommands();
     $('.suite').setAttribute('aria-label',text('التطبيقات|Applications|Uygulamalar|Applications|Приложения'));
     document.querySelectorAll('.suite a').forEach(a=>{
       const id=a.dataset.app;
@@ -618,12 +618,14 @@
     }
   };
   $('#gain').oninput=()=>{toggleTour(false);calculate()};
-  $('#locale').onchange=e=>{
-    lang=e.target.value;language=guideLanguages.indexOf(lang);
+  function selectLanguage(next){
+    lang=next;language=guideLanguages.indexOf(lang);
     try{localStorage.setItem('wow-download-lang',lang)}catch{}
     history.replaceState(null,'',href(app,topics[current].id));
     toggleTour(false);previousUrl=location.href;navigation();display();
-  };
+  }
+  const renderCommands=guideCommands({text,selectLanguage,onPause:stopWhenHidden,
+    topics:()=>topics,current:()=>current,app:()=>app});
   navigation();display();
   history.replaceState(null,'',href(app,topics[current].id));
   previousUrl=location.href;
