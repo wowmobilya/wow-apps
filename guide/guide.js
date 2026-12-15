@@ -48,6 +48,19 @@
   Object.assign(paths,WowGuide.paths);
   const url=new URL(location.href);
   const source=url.searchParams.get('from')==='mark';
+  // Only unwind a known same-tab trip from Downloads. A shared lesson can have
+  // an unrelated site behind it, and a reload must keep its original entry.
+  function enteredFromDownloads(){
+    if(source||history.length<2)return false;
+    if(history.state?.wowGuideFromDownloads)return true;
+    try{
+      const marker=sessionStorage.getItem('wow-guide-from');
+      sessionStorage.removeItem('wow-guide-from');
+      const entry=JSON.parse(marker);
+      return entry?.to===url.href&&entry.at<=Date.now()&&Date.now()-entry.at<30000;
+    }catch{return false}
+  }
+  const fromDownloads=enteredFromDownloads();
   const key=url.searchParams.get('app');
   let app=Object.hasOwn(guides,key)?key:'chat';
   let topics=guides[app];
@@ -183,7 +196,7 @@
 
   const viewport=$('.app-viewport'),launcher=$('#launcher');
   const home=$('#phoneHome'),recent=$('#recentApps'),phoneBack=$('#phoneBack');
-  const recentApps=new Map(),trail=[];
+  const recentApps=new Map();
   let timeUpdate;
   function updateTime(){
     clearTimeout(timeUpdate);
@@ -265,10 +278,16 @@
   function stepBack(){
     toggleTour(false);
     if(media.minimize())return;
-    if(!launcher.hidden){resumeScreen();return}
     if(live.close())return;
-    const previous=trail.pop();
-    if(previous)visit(previous.app,previous.id,-1,false,true);
+    if(!launcher.hidden){
+      if(launcher.dataset.mode==='recent')openLauncher('home');
+      else returnToDownloads($('.back'));
+      return;
+    }
+    // The chat lesson starts inside a conversation. Its parent is the inbox.
+    const first=app==='chat'?'inbox':topics[0].id;
+    if(panel.contains(document.activeElement))glass.focus({preventScroll:true});
+    if(topics[current].id!==first)visit(app,first,-1);
     else openLauncher('home');
   }
   home.onclick=()=>openLauncher('home');
@@ -318,28 +337,25 @@
         {duration:205,easing:'cubic-bezier(.18,.73,.25,1)'});
     }
   }
-  // Keep rapid touch navigation in memory even when the browser throttles history.
+  // Every lesson is shareable, but a visit to the guide occupies one entry.
   let syncTimer;
-  function syncUrl(dest,replace=false){
+  function syncUrl(dest){
     clearTimeout(syncTimer);
+    const state={...history.state,wowGuideFromDownloads:fromDownloads};
     try{
-      if(replace)history.replaceState(null,'',dest);else history.pushState(null,'',dest);
+      history.replaceState(state,'',dest);
     }catch{
       syncTimer=setTimeout(()=>{
-        try{history.replaceState(null,'',dest);previousUrl=location.href}catch{}
+        try{history.replaceState(state,'',dest);previousUrl=location.href}catch{}
       },800);
     }
   }
-  function visit(target,id,direction=1,auto=false,back=false){
+  function visit(target,id,direction=1,auto=false){
     resumeScreen();
     if(!auto)toggleTour(false);
     const dest=href(target,id);
     if(app===target&&id===topics[current].id){media.minimize();live.close();return}
-    if(!back){
-      trail.push({app,id:topics[current].id});
-      if(trail.length>40)trail.shift();
-    }
-    syncUrl(dest,auto);
+    syncUrl(dest);
     route(direction,dest);
   }
   function move(by,auto=false){visit(app,advance(by).id,by,auto)}
@@ -376,10 +392,26 @@
     press=null;
     if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)move((dx>0?1:-1)*(root.dir==='rtl'?1:-1));
   });
+  function saveReturn(){
+    if(!fromDownloads)return false;
+    try{
+      sessionStorage.setItem('wow-guide-return',JSON.stringify({app,lang,at:Date.now()}));
+      return true;
+    }catch{return false}
+  }
+  let returning=false;
+  window.addEventListener('pageshow',()=>{returning=false});
+  function returnToDownloads(link){
+    if(returning)return;
+    returning=true;
+    if(saveReturn())history.back();
+    else location.replace(link.href);
+  }
   document.addEventListener('click',e=>{
-    const link=e.target.closest('.suite a,#topics a,#next');
+    const link=e.target.closest('a.center,.suite a,#topics a,#next');
     if(!link||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
     e.preventDefault();
+    if(link.classList.contains('center'))return returnToDownloads(link);
     const name=link.dataset.app||app;
     const id=link.hash.slice(1)||guides[name][0].id;
     const fromBottom=link.id==='next';
@@ -388,13 +420,14 @@
   });
   function stopWhenHidden(){toggleTour(false);endTransition()}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWhenHidden()});
-  window.addEventListener('pagehide',stopWhenHidden);
+  window.addEventListener('pagehide',()=>{
+    stopWhenHidden();
+    if(reader.open)reader.close();
+    saveReturn();
+  });
   function restore(){if(previousUrl!==location.href){
     clearTimeout(syncTimer);
     toggleTour(false);
-    const last=trail.at(-1);
-    if(last&&href(last.app,last.id)===location.href)trail.pop();
-    else trail.length=0;
     route(-1);
   }}
   window.addEventListener('popstate',restore);
@@ -467,7 +500,7 @@
   function selectLanguage(next){
     lang=next;language=guideLanguages.indexOf(lang);
     try{localStorage.setItem('wow-download-lang',lang)}catch{}
-    syncUrl(href(app,topics[current].id),true);
+    syncUrl(href(app,topics[current].id));
     const mode=launcher.hidden?null:launcher.dataset.mode;
     toggleTour(false);previousUrl=location.href;navigation();display(0,'#'+topics[current].id);
     if(mode)openLauncher(mode);
@@ -476,6 +509,6 @@
   const renderCommands=guideCommands({text,selectLanguage,onPause:stopWhenHidden,
     topics:()=>topics,current:()=>current,app:()=>app});
   layout();navigation();display();
-  syncUrl(href(app,topics[current].id),true);
+  syncUrl(href(app,topics[current].id));
   previousUrl=location.href;
 })();

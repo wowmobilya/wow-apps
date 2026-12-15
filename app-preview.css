@@ -1,0 +1,224 @@
+.intro > .app-preview {
+  max-width: 100%;
+  margin-block-start: 6px;
+  gap: 6px;
+  padding: 4px 13px;
+  color: var(--brand);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.app-preview svg {
+  width: 18px;
+}
+dialog.app-preview-dialog {
+  width: min(440px, 96vw);
+  max-width: calc(100% - 12px);
+  height: min(960px, 96vh);
+  height: min(960px, 96dvh);
+  max-height: calc(100% - 12px);
+  max-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 12px;
+  background: var(--paper);
+}
+.app-preview-dialog[open] {
+  display: grid;
+  grid-template-areas: "head" "screen" "controls" "note" "guide";
+  grid-template-rows: auto minmax(130px, 1fr) auto auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.preview-head, .preview-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.preview-head {
+  grid-area: head;
+  padding-inline-start: 8px;
+}
+.preview-head h2, .preview-controls strong {
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.preview-head button, .preview-controls button {
+  width: 44px;
+  flex-shrink: 0;
+  color: var(--brand);
+  background: var(--faint);
+  border-radius: 15px;
+}
+.preview-screen {
+  grid-area: screen;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 20px;
+  background: radial-gradient(ellipse, var(--wash), var(--faint));
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+.preview-screen img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 12px;
+  box-shadow: 0 3px 14px #102a351a;
+}
+.preview-screen[aria-busy] img {
+  visibility: hidden;
+}
+.preview-screen[aria-busy]::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-block-start-color: var(--brand);
+}
+.preview-screen button {
+  color: var(--brand);
+  background: var(--paper);
+  padding: 8px 12px;
+}
+.preview-controls {
+  grid-area: controls;
+  text-align: center;
+}
+[dir=rtl] .preview-controls svg {
+  transform: scaleX(-1);
+}
+.preview-controls strong, .preview-controls bdi {
+  display: block;
+}
+.preview-controls bdi, #preview-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.preview-controls bdi {
+  font-variant-numeric: tabular-nums;
+}
+#preview-note {
+  grid-area: note;
+  text-align: center;
+  text-wrap: balance;
+  margin: 0;
+}
+.app-preview-dialog .preview-guide {
+  grid-area: guide;
+  color: white;
+  background: var(--brand);
+  border-radius: 16px;
+  min-height: 48px;
+  padding: 6px 12px;
+  line-height: 1.4;
+  text-align: center;
+  font-weight: 650;
+  font-size: 15px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .intro > .app-preview:hover, .preview-head button:hover, .preview-controls button:hover {
+    background: var(--wash);
+  }
+}
+@media (max-width: 440px) {
+  .intro > .app-preview {
+    font-size: 13px;
+    padding-inline: 10px;
+    margin-block-start: 4px;
+  }
+}
+@media (min-width: 560px) and (min-aspect-ratio: 4/5), (min-width: 440px) and (orientation: landscape) {
+  dialog.app-preview-dialog[open] {
+    width: min(730px, 96vw);
+    height: min(820px, 94vh);
+    height: min(820px, 94dvh);
+    grid-template-columns: minmax(120px, 1fr) minmax(220px, 42%);
+    grid-template-rows: auto 1fr auto auto 1fr;
+    grid-template-areas: "screen head" "screen ." "screen controls" "screen note" "screen guide";
+    gap: 10px clamp(10px, 2vw, 24px);
+    padding: clamp(10px, 2.4vh, 22px);
+  }
+  .app-preview-dialog .preview-guide {
+    align-self: end;
+  }
+  .preview-head {
+    padding: 0;
+  }
+  .preview-head h2 {
+    font-size: clamp(16px, 2.5vw, 20px);
+  }
+}
+@media (max-height: 580px) {
+  dialog.app-preview-dialog[open] {
+    gap: 5px 10px;
+    padding: 8px;
+  }
+  .preview-controls strong {
+    font-size: 14px;
+  }
+  #preview-note {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still],[data-wf-motion=reduced]) .preview-screen:not([aria-busy]) img {
+    animation: preview-arrival .18s ease-out;
+  }
+  html:not([data-still],[data-wf-motion=reduced]) .preview-screen[aria-busy]::before {
+    animation: preview-wait 1s linear infinite;
+  }
+}
+@keyframes preview-arrival {
+  from { opacity: .4; transform: translateY(4px); }
+}
+@keyframes preview-wait {
+  to { transform: rotate(1turn); }
+}
+@media (forced-colors: active) {
+  .app-preview-dialog :is(button,a) { border: 1px solid ButtonText; }
+}
+.preview-topics {
+  display: none;
+}
+@media (min-width: 680px) and (min-height: 600px) and (min-aspect-ratio: 4/5) {
+  dialog.app-preview-dialog[open] {
+    grid-template-areas: "screen head" "screen ." "screen controls" "screen topics" "screen note" "screen space" "screen guide";
+    grid-template-rows: auto 1fr auto auto auto 1fr auto;
+    row-gap: 16px;
+  }
+  .preview-topics {
+    grid-area: topics;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 8px;
+  }
+  .preview-topics button {
+    background: var(--faint);
+    padding: 4px 6px;
+    color: var(--brand);
+    font-size: 14px;
+    line-height: 1.45;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .preview-topics button[aria-pressed=true] {
+    color: white;
+    background: var(--brand);
+  }
+}
