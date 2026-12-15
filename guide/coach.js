@@ -16,7 +16,18 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
   hand.querySelector('path').setAttribute('d','M7 13V4a2 2 0 0 1 4 0v6-2a1.8 1.8 0 0 1 3.6 0v2a1.8 1.8 0 0 1 3.6 0v1a1.8 1.8 0 0 1 3.6.4v3c0 3-1.4 5.5-3 7.6H10l-7-8a2 2 0 0 1 2.8-2.8L7 13Z');
   finger.append(hand);panel.append(finger);
   let context,steps=[],index=0,active,target,enabled=true,frame=0,positionFrame=0,force=false;
-  const dismiss={key:'dismiss',copy:'أغلق هذه النافذة لمتابعة الشرح.|Close this panel to resume.|Devam etmek için pencereyi kapatın.|Fermez pour continuer le guide.|Закройте окно, чтобы продолжить.'};
+  const dismiss={key:'dismiss',copy:'سكّر هالنافذة لنكمّل الشرح سوا.|Close this panel to resume.|Devam etmek için pencereyi kapatın.|Fermez pour continuer le guide.|Закройте окно, чтобы продолжить.'};
+  // Announce the settled step, not the intermediate DOM updates during a tap.
+  let lastCue;
+  function announce(visible){
+    const step=visible?[context.app,context.id,index,active?.key].join('/'):'';
+    const cue={step,visible,lang:context?.lang,target:visible?target:null,
+      copy:visible?words.textContent:'',number:visible?count.textContent:''};
+    const changed=!lastCue||lastCue.step!==step||lastCue.lang!==cue.lang||lastCue.copy!==cue.copy;
+    if(!changed&&lastCue.target===cue.target&&lastCue.number===cue.number)return;
+    lastCue=cue;
+    document.dispatchEvent(new CustomEvent('wow:guide-step',{detail:{...cue,changed}}));
+  }
   const onSheet=new Set(['dismiss','permission-0','permission-1','permission-2','confirm-request','confirm-policy','commit-points','reason','request-renewal','save-access','report-item','payments','pdf','save-invoice']);
   function visible(node){
     return node && !node.closest('[hidden],[inert]') && !node.disabled && node.getClientRects().length;
@@ -77,9 +88,9 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
   }
   function render(){
     frame=0;
-    if(panel.inert)return;
+    if(panel.inert){announce(false);return}
     if(!context||!enabled||panel.hidden||!panel.getClientRects().length){
-      bar.hidden=true;unmark();return;
+      bar.hidden=true;unmark();announce(false);return;
     }
     bar.hidden=false;
     const {t,id,lang}=context;
@@ -125,13 +136,14 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
     }
     const changed=active!==prev||node!==target;
     const done=index>=steps.length;
-    const copy=done?t('أحسنت! اضغط لإعادة الشرح.|Done! Tap to try again.|Tamamlandı! Tekrar deneyin.|Bravo ! Touchez pour recommencer.|Готово! Нажмите для повтора.'):
+    const copy=done?t('يعطيك العافية! اضغط لنعيد الشرح.|Done! Tap to try again.|Tamamlandı! Tekrar deneyin.|Bravo ! Touchez pour recommencer.|Готово! Нажмите для повтора.'):
       t((node?active:dismiss).copy);
     if(words.textContent!==copy)words.textContent=copy;
     const fmt=n=>n.toLocaleString(lang);
     const number=steps.slice(0,index).filter(s=>!s.optional||s.used).length+1;
     const total=number+remaining(id);
-    count.textContent=done?'✓':fmt(number)+' / '+fmt(total);
+    const progress=done?'✓':fmt(number)+' / '+fmt(total);
+    if(count.textContent!==progress)count.textContent=progress;
     bar.dataset.done=String(done);
     bar.style.setProperty('--completed',Math.min(100,100*(done?1:number/Math.max(1,total)))+'%');
     if(changed){
@@ -144,6 +156,7 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
     if(target && (changed||force))fit(target);
     force=false;
     position();
+    announce(true);
   }
   function update(){
     if(!frame)frame=requestAnimationFrame(render);

@@ -5,7 +5,7 @@
   if (!tutor) return;
   const root=document.documentElement, t=tutor.translate;
   const prompts={
-    apps:'أهلًا وسهلًا فيك. من فضلك، اختار التطبيق اللي بدّك تتعرّف عليه من فوق.|Welcome! Choose an app at the top to explore it together.|Hoş geldiniz! Birlikte incelemek için yukarıdan bir uygulama seçin.|Bienvenue ! Choisissez une application en haut de la page.|Добро пожаловать! Выберите приложение сверху.',
+    apps:'أهلًا وسهلًا فيك، معك واو ربوت. من فضلك، اختار التطبيق اللي بدّك ياه من فوق.|Welcome! I’m WOW Robot. Choose an app at the top to explore it together.|Hoş geldiniz! Ben WOW Robot. Lütfen yukarıdan bir uygulama seçin.|Bienvenue ! Je suis WOW Robot. Choisissez une application en haut de la page.|Здравствуйте! Я Вау Робот. Выберите приложение сверху.',
     preview:'خلّينا نشوف شكل التطبيق. افتح المعاينة، وفيك تنتقل منها للدرس مباشرةً.|Open the preview to see the screens. You can start a lesson there.|Ekranları görmek için önizlemeyi açın. Dersi buradan başlatabilirsiniz.|Ouvrez l’aperçu des écrans pour accéder au cours de votre choix.|Откройте снимки экранов. Оттуда можно перейти к уроку.',
     device:'هلّق اختار نوع جهازك، لحتى يطلعلك زرّ الفتح المناسب.|Select your device to see the right button.|Doğru düğmeyi görmek için cihazınızı seçin.|Sélectionnez votre appareil pour afficher le bon bouton.|Выберите устройство, чтобы увидеть нужную кнопку.',
     management:'واو للإدارة مخصّص لصاحب الشركة على أندرويد. إذا هاد جهازك، اضغط تحميل مرّة وحدة.|Management is for company owners on Android. Tap Download once on that device.|Yönetim, Android kullanan şirket sahipleri içindir. İndir’e bir kez dokunun.|Gestion s’adresse aux propriétaires sur Android. Touchez une fois Télécharger.|Управление доступно владельцу на Android. Нажмите «Скачать» один раз.',
@@ -22,15 +22,15 @@
   const section=()=>document.querySelector('section[data-app="'+root.dataset.current+'"]');
   function steps(){
     const page=section(), device=root.dataset.device, list=[];
-    const add=(key,target,sound='',copy=key)=>{
-      if (target && !target.closest('[hidden]') && target.getClientRects().length) list.push({key,target,sound,copy:t(prompts[copy])});
+    const add=(key,target,copy=key)=>{
+      if (target && !target.closest('[hidden]') && target.getClientRects().length) list.push({key,target,copy:t(prompts[copy])});
     };
-    add('apps',document.querySelector('.suite'),'intro');
-    add('preview',page.querySelector('.app-preview'),'start');
+    add('apps',document.querySelector('.suite'));
+    add('preview',page.querySelector('.app-preview'));
     add('device',page.querySelector('.devices'));
-    add('action',page.querySelector('[data-link="'+device+'"] .cta'),'',page.dataset.app==='management'?'management':device);
+    add('action',page.querySelector('[data-link="'+device+'"] .cta'),page.dataset.app==='management'?'management':device);
     add('help',page.querySelector('.more [data-action=help]'));
-    add('guide',page.querySelector('.team-guide'),'guide');
+    add('guide',page.querySelector('.team-guide'));
     add('pdf',page.querySelector('.team-pdf'));
     add('share',page.querySelector('.more .share-one'));
     add('news',page.querySelector('.version'));

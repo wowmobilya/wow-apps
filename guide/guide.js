@@ -297,6 +297,25 @@
   window.addEventListener('pageshow',updateTime);
   updateTime();
   const advance=delta=>topics[(current+delta+topics.length)%topics.length];
+  const tourInterval=5500;
+  let tourDeadline=0,speaking=false;
+  function scheduleTour(){
+    clearTimeout(timer);
+    if(!playing||speaking||document.hidden)return;
+    const wait=Math.max(350,tourDeadline-performance.now());
+    timer=setTimeout(()=>move(1,true),wait);
+  }
+  document.addEventListener('wow:speaking',({detail})=>{
+    speaking=detail.state==='loading'||detail.state==='playing';
+    if(!playing)return;
+    if(detail.state==='playing'&&Number.isFinite(detail.duration)){
+      const duration=Math.max(tourInterval,detail.duration*1000+350);
+      tour.style.setProperty('--tour-duration',duration+'ms');
+    }
+    // Only the actual end of narration releases a long lesson, even if
+    // decoding or playback took longer than the estimated duration.
+    scheduleTour();
+  });
   function toggleTour(active){
     clearTimeout(timer);
     playing=active;
@@ -305,9 +324,11 @@
     tour.querySelector('path').setAttribute('d',playing?'M7 5h3v14H7zm7 0h3v14h-3Z':'M7 4v16l13-8Z');
     tour.setAttribute('aria-label',tour.querySelector('span').textContent);
     tour.classList.remove('running');
+    tour.style.removeProperty('--tour-duration');
     if(active){
+      tourDeadline=performance.now()+tourInterval;
       void tour.offsetWidth;tour.classList.add('running');
-      timer=setTimeout(()=>move(1,true),5500);
+      scheduleTour();
     }
   }
 
@@ -373,7 +394,7 @@
   $('#prevScreen').onclick=()=>move(-1);
   $('#nextScreen').onclick=()=>move(1);
   tour.onclick=()=>{
-    if(!playing){toggleTour(true);move(1,true)}else toggleTour(false);
+    if(!playing){playing=true;move(1,true)}else toggleTour(false);
   };
   glass.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();stepBack();return}
@@ -461,7 +482,8 @@
     $('#pos').textContent=(current+1)+' / '+topics.length;
     $('#nextScreen').setAttribute('aria-label',text('التالي|Next|Sonraki|Suite|Далее')+' · '+advance(1).rows[language][0]);
     $('#prevScreen').setAttribute('aria-label',text('السابق|Previous|Önceki|Précédent|Назад')+' · '+advance(-1).rows[language][0]);
-    if(!playing)toggleTour(false);
+    // Start a fresh deadline for every screen, including a muted tour.
+    toggleTour(playing);
     $('#tour').title=text('شاهد الأقسام بالتتابع|View topics in order|Konuları sırayla göster|Parcourir les rubriques|Обзор разделов');
     present(topic,direction);
     explain(topic);

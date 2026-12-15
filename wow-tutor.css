@@ -76,11 +76,42 @@ button.mark-listen[aria-expanded=true], button.mark-listen:hover {border-color:v
   background:var(--paper);
   line-height:1.55;
 }
-.wow-tutor.in-guide { bottom:max(62px,calc(56px + env(safe-area-inset-bottom))); max-height:calc(100dvh - 85px) }
+/* The phone fills the flexible middle row. Let the player take its own space
+   outside the exercise so neither the hand nor a message can sit behind it. */
+body.wt-open:has(> .in-guide) {
+  grid-template-rows:auto minmax(0,1fr) auto;
+}
+body.wt-open:has(> .in-guide) > main {
+  padding-bottom:4px;
+}
+.wow-tutor.in-guide {
+  position:relative;
+  inset:auto;
+  grid-row:3;
+  width:min(420px,calc(100% - 16px));
+  margin-bottom:max(5px,env(safe-area-inset-bottom));
+  max-height:35dvh;
+  padding:1px 5px 3px;
+  border-radius:20px;
+  box-shadow:0 2px 12px #132f3815;
+}
+.in-guide .wt-track {
+  position:absolute;
+  inset:auto 14px 1px;
+  margin:0;
+}
+.in-guide .wt-step,
+.in-guide .wt-caption {
+  font-size:12px;
+  line-height:1.4;
+}
+body:has(.lesson:not([hidden])) .in-guide .wt-step {
+  display:none;
+}
 .wt-head,.wt-step {display:flex;align-items:center;gap:3px}
 .wt-head {padding-inline-start:9px}
 .wt-head strong {flex:1;min-width:0;color:var(--brand);font-size:13px;line-height:1.25}
-.wt-head input {width:clamp(52px,20vw,106px);height:42px;margin:0 3px;padding:0;accent-color:var(--brand);direction:ltr}
+.wt-head input {width:clamp(52px,20vw,106px);height:44px;margin:0 3px;padding:0;accent-color:var(--brand);direction:ltr}
 .wow-tutor button {
   display:grid;
   place-items:center;
@@ -115,10 +146,31 @@ body.wt-open:has(main section[data-app]) {padding-bottom:240px}
 @media(prefers-reduced-motion:no-preference){
   html:not([data-still]):not([data-wf-motion=reduced]) .wow-tutor {animation:wt-in .21s cubic-bezier(.22,.68,.36,1)}
   html:not([data-still]):not([data-wf-motion=reduced]) .wt-target {animation:wt-focus .85s ease-out 2}
+  html[data-wt-cue] body.wt-open .wt-target,
+  html[data-wt-cue] body.wt-open #page .lesson-hand svg,
+  html[data-wt-cue] body.wt-open #page .lesson-hand:before {
+    animation:none;
+  }
+  html[data-wt-cue=tap]:not([data-still]):not([data-wf-motion=reduced]) body.wt-open :is(#page .lesson-target,.wt-target) {
+    animation:wt-speaking .68s ease-in-out;
+  }
+  html[data-wt-cue=tap]:not([data-wf-motion=reduced]) body.wt-open #page .lesson-hand svg {
+    animation:indicate .56s ease-in-out;
+  }
+  html[data-wt-cue=tap]:not([data-wf-motion=reduced]) body.wt-open #page .lesson-hand:before {
+    animation:touch-wave .7s ease-out;
+  }
+  html:not([data-wf-motion=reduced]) #tour.running::after {
+    animation-duration:var(--tour-duration,5.5s);
+  }
   html:not([data-still]):not([data-wf-motion=reduced]) :is(.wow-tutor button,.mark-listen) {transition:background-color .18s,transform .15s}
   html:not([data-still]):not([data-wf-motion=reduced]) :is(.wow-tutor button,.mark-listen):active {transform:scale(.95)}
 }
 @keyframes wt-focus {from{box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 25%,transparent)}to{box-shadow:0 0 0 12px transparent}}
+@keyframes wt-speaking {
+  0%,100% {box-shadow:0 0 0 2px var(--paper),0 0 0 5px color-mix(in srgb,var(--brand) 16%,transparent)}
+  50% {box-shadow:0 0 0 2px var(--paper),0 0 0 8px color-mix(in srgb,var(--brand) 26%,transparent)}
+}
 @keyframes wt-in {from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){.wow-tutor .wt-track {display:none}}
 html[data-still] .wt-track,html[data-wf-motion=reduced] .wt-track {display:none}
@@ -136,9 +188,60 @@ html[data-still] .wt-track,html[data-wf-motion=reduced] .wt-track {display:none}
   .preview-commands #browse span {display:none}
 }
 @media(max-height:600px) and (min-aspect-ratio:6/5){
-  .wow-tutor.in-guide {bottom:8px;max-height:calc(100dvh - 16px)}
   .preview-commands {gap:2px}
-  .preview-commands>button,.preview-commands button.mark-listen {height:clamp(30px,calc((100dvh - 80px) / 6),44px);min-height:0}
+  .preview-commands>button,.preview-commands button.mark-listen {height:44px;min-height:44px}
+  /* In landscape, dock opposite the existing lesson controls. Keep errors and
+     the no-lesson prompt in the wider bottom row whenever they need text. */
+  body.wt-open:has(.lesson:not([hidden])):has(> .in-guide .wt-caption[hidden]) {
+    grid-template-columns:auto minmax(0,1fr);
+  }
+  body.wt-open:has(> .in-guide) > header {grid-column:1/-1}
+  body.wt-open:has(.lesson:not([hidden])):has(> .in-guide .wt-caption[hidden]) > main {
+    grid-row:2;
+    grid-column:2;
+    padding-inline-start:4px;
+  }
+  body:has(.lesson:not([hidden])) .in-guide:has(.wt-caption[hidden]) {
+    grid-column:1;
+    grid-row:2;
+    align-self:center;
+    width:auto;
+    max-height:100%;
+    padding:3px 1px 5px;
+    margin:0;
+    margin-inline-start:max(6px,env(safe-area-inset-left),env(safe-area-inset-right));
+  }
+  body:has(.lesson:not([hidden])) .in-guide:has(.wt-caption[hidden]) .wt-head {
+    padding-inline:0;
+    flex-direction:column;
+    gap:2px;
+  }
+  body:has(.lesson:not([hidden])) .in-guide:has(.wt-caption[hidden]) .wt-head strong {display:none}
+  body:has(.lesson:not([hidden])) .in-guide:has(.wt-caption[hidden]) .wt-head input {
+    writing-mode:vertical-lr;
+    direction:rtl;
+    width:44px;
+    height:clamp(48px,18dvh,96px);
+    margin:0;
+  }
+}
+/* Let the six navigation buttons wrap into two columns at their actual
+   available height, accounting for the keyboard and error messages. */
+@media(max-height:600px) and (min-aspect-ratio:6/5) {
+  figure:has(.preview-commands .mark-listen) { container-type:size; }
+  @container (max-height:284px) {
+    .preview-commands:has(.mark-listen) {
+      display:grid;
+      grid-template-columns:repeat(2,44px);
+      gap:4px;
+      width:92px;
+      justify-self:end;
+    }
+    .scene:has(+ .preview-commands .mark-listen) {
+      width:calc(100% - 44px);
+      justify-self:start;
+    }
+  }
 }
 @media(max-height:470px) and (min-aspect-ratio:6/5){
   .wow-tutor:not(.in-guide) {bottom:4px;width:min(97vw,800px);display:grid;grid-template-columns: minmax(260px,38%) 1fr;align-items:center}
