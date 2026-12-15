@@ -9,9 +9,11 @@
 <meta name="description" content="شرح مصوّر لأقسام واو شات والإدارة والمحاسبة والمعرض، مع أمثلة وخطوات حسب صلاحياتك.">
 <link rel="icon" href="/chat/icon-192.png">
 <link rel="preload" href="/chat/fonts/alexandria.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="guide.css?v=2">
+<script async src="/motion.min.js"></script>
 <script defer src="topics.js"></script>
-<script defer src="guide.js"></script>
+<script defer src="extras.js"></script>
+<script defer src="guide.js?v=2"></script>
 </head>
 <body>
 <header>
@@ -29,13 +31,13 @@
     </div>
   </div>
 </header>
-<noscript><p>يمكنك <a href="chat/WOW-CHAT-703-AR.pdf">تنزيل دليل واو شات بالعربية</a> أو <a href="/">العودة إلى مركز التنزيل</a>.</p></noscript>
+<noscript><p>يمكنك <a href="chat/WOW-chat-ar.pdf">تنزيل دليل واو شات بالعربية</a> أو <a href="/">العودة إلى مركز التنزيل</a>.</p></noscript>
 <main hidden>
   <aside>
     <div class="heading"><img id="icon" width="50" height="50" alt=""><div><span id="category"></span><strong id="title"></strong></div></div>
     <nav id="topics"></nav>
-    <a id="pdf" href="chat/WOW-CHAT-703-AR.pdf" download>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zm9 0v6h5M9 12h6m-6 4h4"/></svg><span></span>
+    <a id="pdf" href="chat/WOW-chat-ar.pdf" download>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg><span></span>
     </a>
   </aside>
   <article aria-labelledby="question">
@@ -48,6 +50,7 @@
         <input id="gain" type="range" min="0" max="12" value="2" step="1">
       </div>
       <p id="tip"></p>
+      <div id="answers"></div>
       <div class="actions">
         <button id="play" class="primary" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg><span></span></button>
         <button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6M7 11l-2 2a4.3 4.3 0 006 6l2-2m-2-10 2-2a4.3 4.3 0 016 6l-2 2"/></svg><span></span></button>
@@ -56,8 +59,33 @@
       </div>
     </div>
     <figure>
-      <div id="media"><a id="zoom" target="_blank" rel="noopener"><img id="screen" alt="" fetchpriority="high"></a>
-        <video id="movie" hidden playsinline controls preload="none" muted></video>
+      <div class="scene-title" aria-live="polite"><strong id="captionText"></strong><bdi id="pos"></bdi></div>
+      <div class="scene">
+        <button id="prevScreen" class="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div id="media">
+          <div class="glass" tabindex="0" role="group">
+            <div class="phone-info" dir="ltr" aria-hidden="true">
+              <span id="phoneTime"></span>
+              <i class="camera-lens"></i>
+              <svg viewBox="0 0 55 13"><path d="M1 11v-1m3 1V8m3 3V5m3 6V2M16 4q7-6 14 0m-11 3q4-4 8 0m-5 3h2"/><rect x="35" y="2" width="17" height="9" rx="2.5" stroke-width="1.15"/><path d="M54 5.5v2"/><rect x="36.6" y="3.6" width="11" height="5.8" rx="1.25" stroke="none" fill="currentColor"/></svg>
+            </div>
+            <div class="app-viewport">
+              <div id="page"><img id="screen" alt="" draggable="false" fetchpriority="high"><div id="places"></div></div>
+              <video id="movie" hidden playsinline controls preload="none" muted></video>
+              <div id="launcher" hidden></div>
+            </div>
+            <div class="phone-nav" dir="ltr">
+              <button id="recentApps" type="button" aria-controls="launcher" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16"/></svg></button>
+              <button id="phoneHome" type="button" aria-controls="launcher" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5.5"/></svg></button>
+              <button id="phoneBack" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3-9 9 9 9"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <button id="nextScreen" class="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+      <div class="preview-commands">
+        <button id="tour" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg><span></span></button>
+        <a id="zoom" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a6.5 6.5 0 1 0 13 0 6.5 6.5 0 1 0-13 0M15 15l6 6M8 10h5m-2.5-2.5v5"/></svg></a>
       </div>
       <figcaption></figcaption>
     </figure>
