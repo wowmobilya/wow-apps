@@ -12,8 +12,40 @@
   const valid = value => {
     if (!value) throw new Error('invalid narration');
   };
+  const temporary=new Set([408,429,500,502,503,504]);
+  function waitForRetry(header,signal) {
+    const after=header?.trim();
+    const delay=!after?250:/^\d+$/.test(after)?Number(after)*1000:Math.max(0,Date.parse(after)-Date.now());
+    // A long recovery window is better handled by the visible replay button.
+    valid(!signal.aborted && delay<=4000);
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{
+        signal.removeEventListener('abort',cancel);
+        resolve();
+      },delay+40+Math.random()*120);
+      function cancel(){
+        clearTimeout(timer);
+        reject(new DOMException('Cancelled','AbortError'));
+      }
+      signal.addEventListener('abort',cancel,{once:true});
+    });
+  }
+  // Only public, immutable GETs. Both attempts share the original step deadline.
+  async function read(path,signal) {
+    const options={signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'};
+    let response;
+    try {
+      response=await fetch(path,options);
+      if (!temporary.has(response.status)) return response;
+    } catch (error) {
+      if (signal.aborted || !(error instanceof TypeError)) throw error;
+    }
+    response?.body?.cancel().catch(()=>{});
+    await waitForRetry(response?.headers.get('Retry-After'),signal);
+    return fetch(path,{...options,cache:'reload'});
+  }
   async function verified(path, expected, max, signal) {
-    const res=await fetch(path,{signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+    const res=await read(path,signal);
     valid(res.ok && Number(res.headers.get('content-length'))<=max);
     const data=await res.arrayBuffer();
     valid(!signal.aborted && data.byteLength<=max && await digest(data)===expected);
