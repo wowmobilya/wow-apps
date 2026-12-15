@@ -160,6 +160,7 @@
     launcher.hidden=true;
     launcher.replaceChildren();
     panel.hidden=false;
+    live.coach.update();
     $('#captionText').textContent=topics[current].rows[language][0];
     $('#pos').hidden=false;
     glass.setAttribute('aria-label',text(names[app])+' · '+topics[current].rows[language][0]);
@@ -170,6 +171,7 @@
     live.close(false);
     endTransition();
     panel.hidden=true;
+    live.coach.update();
     const grid=document.createElement('div');
     grid.className='app-grid';
     const isHome=mode==='home';
@@ -377,6 +379,7 @@
     $('#next').href=href(app,next.id);
     $('#next span').textContent=text('التالي|Next|Sonraki|Suite|Далее')+' · '+next.rows[language][0];
     $('main').hidden=false;
+    live.coach.update();
     const content=$('.copy');
     content.classList.remove('enter');
     void content.offsetWidth;

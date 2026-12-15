@@ -9,19 +9,21 @@
 <meta name="description" content="شرح مصوّر لأقسام واو شات والإدارة والمحاسبة والمعرض، مع أمثلة وخطوات حسب صلاحياتك.">
 <link rel="icon" href="/chat/icon-192.png">
 <link rel="preload" href="/chat/fonts/alexandria.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="guide.css?v=6">
+<link rel="stylesheet" href="guide.css?v=7">
 <link rel="stylesheet" href="center.css">
 <script async src="/motion.min.js"></script>
-<script defer src="topics.js?v=6"></script>
-<script defer src="extras.js?v=6"></script>
+<script defer src="topics.js?v=7"></script>
+<script defer src="extras.js?v=7"></script>
 <script defer src="center.js"></script>
-<link rel="stylesheet" href="live.css?v=6">
-  <script defer src="live.js?v=6"></script>
-  <script defer src="management/live.js?v=6"></script>
-  <script defer src="accounting/live.js?v=6"></script>
-  <script defer src="showroom/live.js?v=6"></script>
-  <script defer src="chat/live.js?v=6"></script>
-  <script defer src="guide.js?v=6"></script>
+<link rel="stylesheet" href="live.css?v=7">
+  <script defer src="lessons.js?v=7"></script>
+  <script defer src="coach.js?v=7"></script>
+  <script defer src="live.js?v=7"></script>
+  <script defer src="management/live.js?v=7"></script>
+  <script defer src="accounting/live.js?v=7"></script>
+  <script defer src="showroom/live.js?v=7"></script>
+  <script defer src="chat/live.js?v=7"></script>
+  <script defer src="guide.js?v=7"></script>
 </head>
 <body>
 <header>
@@ -66,9 +68,12 @@
       </div>
     </div>
     <figure>
-      <div class="scene-title" aria-live="polite"><strong id="captionText"></strong><bdi id="pos"></bdi></div>
+      <div class="scene-title">
+          <button id="prevScreen" class="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div aria-live="polite"><strong id="captionText"></strong><bdi id="pos"></bdi></div>
+          <button id="nextScreen" class="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
       <div class="scene">
-        <button id="prevScreen" class="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
         <div id="media">
           <div class="glass" tabindex="0" role="group">
             <div class="phone-info" dir="ltr" aria-hidden="true">
@@ -87,9 +92,9 @@
             </div>
           </div>
         </div>
-        <button id="nextScreen" class="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
       <div class="preview-commands">
+        <button id="coachToggle" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12V5a2 2 0 1 1 4 0v5m0-2a2 2 0 0 1 4 1v2m0-1a2 2 0 0 1 4 1v4q0 5-4 7H9l-6-8a2 2 0 0 1 3-2l3 3M4 8a7 7 0 0 1 12-5"/></svg><span></span></button>
         <button id="tour" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg><span></span></button>
       </div>
       <figcaption></figcaption>

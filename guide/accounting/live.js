@@ -63,7 +63,7 @@ WowGuide.register('accounting', ({ id, s: stateRoot, t, el, button, go, refresh,
     block('between', t(txt.due), el('strong',{class:'price'},fmt(due(r),r)))
   );
   const showInvoice = r => popup(r.code, hint(r.date), line(t(txt.items),t(r.item)), summary(r),
-    button(payments,()=>visit(r,'payment'),'primary','payment'),
+    button(payments,()=>visit(r,'payment'),'primary','payment','payments'),
     button(statement,()=>visit(r,'statement'),'soft','file'));
   const customer = () => select(rows.map(r=>[r.code, t(r.name)+' · '+r.code]),current.code,code=>{
     s.selected=code;
@@ -76,7 +76,7 @@ WowGuide.register('accounting', ({ id, s: stateRoot, t, el, button, go, refresh,
     state.search[lang]??='';
     const results = stack();
     const searchText = t('اسم العميل أو رقم الفاتورة|Customer or invoice no.|Müşteri veya fatura no.|Client ou nº de facture|Клиент или № счёта');
-    const search = el('input',{type:'search',value:state.search[lang],placeholder:searchText,'aria-label':searchText});
+    const search = el('input',{'data-guide':'find-invoice',type:'search',value:state.search[lang],placeholder:searchText,'aria-label':searchText});
     const render = () => {
       const q = state.search[lang].trim().toLocaleLowerCase(lang);
       const matches = rows.filter(r => (!state.filter || (state.filter===1 ? due(r)>0 : !due(r))) &&
@@ -86,7 +86,7 @@ WowGuide.register('accounting', ({ id, s: stateRoot, t, el, button, go, refresh,
         hint((daily ? r.code+' · ' : '')+r.date+' · '+r.currency),
         block('grid2',
           button(daily ? payments : (due(r) ? add : payments),()=>visit(r,'payment'),'primary','payment'),
-          daily ? button(statement,()=>visit(r,'statement'),'soft','file') : button(preview,()=>showInvoice(r),'soft','eye'))
+          daily ? button(statement,()=>visit(r,'statement'),'soft','file') : button(preview,()=>showInvoice(r),'soft','eye','inspect'))
       )));
       if (!matches.length) results.append(card(hint(t(txt.empty)),button(all,()=>{
         state.search[lang]=''; state.filter=0; refresh();
@@ -103,10 +103,11 @@ WowGuide.register('accounting', ({ id, s: stateRoot, t, el, button, go, refresh,
         const received=receipts(r).filter(p=>p.date===today).reduce((a,b)=>a+b.amount,0);
         return (received || r.date===today) ? card(el('strong',{},t(r.name)),
           line(t(txt.total),fmt(r.date===today ? r.total : 0,r)),line(t(txt.paid),fmt(received,r)),
-          button(r.code,()=>showInvoice(r),'soft','invoice')) : null;
-      }).filter(Boolean)),'soft','chart'),
+          button(r.code,()=>showInvoice(r),'soft','invoice','report-item')) : null;
+      }).filter(Boolean)),'soft','chart','report'),
       card(block('row',[all,open,settled].map((name,i)=>{
         const b=button(name,()=>{ state.filter=i; refresh(); },state.filter===i?'active':'soft');
+        b.dataset.guide=['all-bills','debts','paid'][i];
         b.setAttribute('aria-pressed',String(state.filter===i));
         return b;
       })),search),results
@@ -121,11 +122,11 @@ WowGuide.register('accounting', ({ id, s: stateRoot, t, el, button, go, refresh,
       line(t(methods[p.method]),fmt(p.amount)),hint(p.date+(p.source ? ' · '+money(p.original/100,p.source) : ''))
     )));
     const heading=card(label(t(txt.invoice),customer()),summary(r));
-    if (!balance) return stack(heading,card(el('strong',{},settled),button(all,()=>go('invoices'),'soft','invoice')),log);
+    if (!balance) return stack(heading,card(el('strong',{},settled),button(all,()=>go('invoices'),'soft','invoice','back-to-bills')),log);
 
     const drafts=s.paymentDrafts??={};
     const draft=drafts[r.code]??={};
-    const amount=el('input',{type:'text',dir:'ltr',inputmode:'decimal',placeholder:'0.00',maxlength:12,value:draft.value??''});
+    const amount=el('input',{'data-guide':'amount',type:'text',dir:'ltr',inputmode:'decimal',placeholder:'0.00',maxlength:12,value:draft.value??''});
     const date=el('input',{type:'date',value:draft.date??today,min:r.date,max:today});
     const method=select(methods.map((m,i)=>[String(i),t(m)]),draft.method??'0');
     const rates={USD:100,EUR:110,TRY:3};
@@ -134,7 +135,7 @@ WowGuide.register('accounting', ({ id, s: stateRoot, t, el, button, go, refresh,
     method.onchange=()=>{draft.method=method.value};
     const info=el('output',{'aria-live':'polite'});
     const error=el('p',{role:'alert'});
-    const consent=el('input',{type:'checkbox'});
+    const consent=el('input',{'data-guide':'rate',type:'checkbox'});
     const check=el('label',{class:'row'},consent,t('أوافق على التحويل التجريبي|I accept the sample rate|Örnek kuru onaylıyorum|J’accepte le taux fictif|Принимаю учебный курс'));
     const read=()=>{
       const value=amount.value.trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[,٫]/,'.');
@@ -148,6 +149,7 @@ WowGuide.register('accounting', ({ id, s: stateRoot, t, el, button, go, refresh,
       check.style.display=check.hidden?'none':'';
       consent.checked=false;
       const {converted}=read();
+      amount.setAttribute('aria-invalid',String(!!amount.value&&(converted<=0||converted>balance)));
       info.replaceChildren(...(check.hidden ? [] : [hint('1 '+currency.value+' ≈ '+fmt(Math.round(100*rates[currency.value]/rates[r.currency])))]),
         line(t(txt.paid),fmt(converted)),line(t(txt.due),fmt(balance-converted)));
     };
@@ -170,7 +172,7 @@ WowGuide.register('accounting', ({ id, s: stateRoot, t, el, button, go, refresh,
       s.receipts.push({code:r.code,amount:converted,original,source:check.hidden ? null : currency.value,date:date.value,method:Number(method.value)});
       refresh();
       toast(t('أُضيفت دفعة تجريبية|Sample payment added|Örnek ödeme eklendi|Paiement fictif ajouté|Учебный платёж добавлен')+' · '+fmt(converted));
-    },'primary wide','plus');
+    },'primary wide','plus','add-payment');
     return stack(heading,card(el('h3',{},add),
       label(t('المبلغ|Amount|Tutar|Montant|Сумма'),amount),label(t(txt.currency),currency),
       label(t('نوع الاستلام|Method|Yöntem|Mode de paiement|Способ оплаты'),method),
@@ -234,7 +236,7 @@ WowGuide.register('accounting', ({ id, s: stateRoot, t, el, button, go, refresh,
       download(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}),'csv');
     };
     const pdf=()=>download(statementPdf(statementPage(heading,table,l==='ar')),'pdf');
-    const savePdf=()=>button(save+' PDF',pdf,'primary','download');
+    const savePdf=()=>button(save+' PDF',pdf,'primary','download','pdf');
     const showPdf=()=>{
       const page=statementPage(heading,table,l==='ar');
       page.style.cssText='width:100%;height:auto;display:block';
@@ -243,7 +245,7 @@ WowGuide.register('accounting', ({ id, s: stateRoot, t, el, button, go, refresh,
       page.lang=l;
       popup(preview+' PDF',page,savePdf());
     };
-    result.replaceChildren(card(doc(),button(preview+' PDF',showPdf,'soft','eye'),
+    result.replaceChildren(card(doc(),button(preview+' PDF',showPdf,'soft','eye','preview-pdf'),
       savePdf(),button(save+' Excel (CSV)',excel,'soft','download')));
   };
   period.onchange=()=>{
@@ -265,7 +267,7 @@ WowGuide.register('accounting', ({ id, s: stateRoot, t, el, button, go, refresh,
       render();
       result.scrollIntoView({block:'nearest'});
       toast(t('تم تحديث الكشف|Statement updated|Ekstre güncellendi|Relevé actualisé|Выписка обновлена'));
-    },'primary','check')),result);
+    },'primary','check','apply')),result);
 
   // One raster page lets the browser shape Arabic and Cyrillic without external fonts or network requests.
   function statementPage(heading,table,rtl) {

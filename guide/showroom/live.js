@@ -44,6 +44,9 @@
         body?.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
       },value===selected?'active':'soft');
       if(typeof value==='number') b.dir='ltr';
+      if(value==='606') b.dataset.guide='sofas';
+      if(value==='A') b.dataset.guide='tier';
+      if(value===15) b.dataset.guide='offset';
       b.setAttribute('aria-pressed',String(value===selected));
       return b;
     });
@@ -62,7 +65,7 @@
     const count = s.lines.reduce((n,l)=>n+l.count,0);
     const lineTotal = l => products[l.index].prices[l.tier] * l.count;
     const sum = s.lines.reduce((n,l)=>n+lineTotal(l),0);
-    const viewCart = () => button(cart+' · '+number.format(count),()=>go('cart'),'soft','cart');
+    const viewCart = () => button(cart+' · '+number.format(count),()=>go('cart'),'soft','cart','view-cart');
     const browse = () => button(catalog,()=>go('catalog'),'soft','home');
     function addItem(index,tier) {
       const existing = s.lines.find(l=>l.index===index && l.tier===tier);
@@ -76,7 +79,7 @@
       const list = stack();
       const query = t('ابحث بالموديل أو الباركود|Search model or barcode|Model veya barkod ara|Modèle ou code-barres|Модель или штрихкод');
       const input = el('input',{type:'search',placeholder:query,'aria-label':query,oninput:render});
-      const reset = button(t('مسح|Clear|Temizle|Effacer|Очистить'),()=>{input.value='';render();input.focus()},'soft','close');
+      const reset = button(t('مسح|Clear|Temizle|Effacer|Очистить'),()=>{input.value='';render();input.focus()},'soft','close','clear-search');
       const stats = el('span',{class:'small muted','aria-live':'polite'});
       const queryKey=id+'Query_'+lang;
       input.value=s[queryKey]||'';
@@ -97,7 +100,7 @@
         const index=products.indexOf(p);
         const tier=p.prices[s.tier] ? s.tier : 'A';
         const cost=p.prices[tier];
-        const addButton=()=>button(add,()=>addItem(index,tier),'primary','cart');
+        const addButton=()=>button(add,()=>addItem(index,tier),'primary','cart','add-item');
         const details=()=>block('stack',row(heading(p.name),badge(p.code)),row(price+' '+tier,amount(cost)));
         const tag=t('إتيكيت العرض|Price tag|Fiyat etiketi|Étiquette|Ценник');
         const inspect=()=>popup(sale?tag:p.name,photo(p),details(),addButton());
@@ -105,7 +108,7 @@
         const imageButton=el('button',{type:'button',class:'wide','aria-label':more+' · '+p.name,onclick:inspect},photo(p));
         const fallback=t('السعر غير متاح، استُخدم A|Unavailable, using A|Mevcut değil, A kullanıldı|Indisponible, tarif A appliqué|Недоступно, выбрана цена A');
         return card(imageButton,details(),tier!==s.tier && hint(s.tier+' · '+fallback),
-          block('grid2',button(sale?tag:more,inspect,'soft','eye'),addButton()));
+          block('grid2',button(sale?tag:more,inspect,'soft','eye','detail'),addButton()));
       }
       render();
       return stack(card(row(heading(sale?t('منتجات المعمل|Factory products|Fabrika ürünleri|Produits d’usine|Товары фабрики'):catalog),viewCart()),
@@ -115,7 +118,7 @@
     }
     if(id==='catalog'||id==='sale') return listing();
     if(!count) return stack(card(heading(t('السلة فارغة|Cart is empty|Sepet boş|Panier vide|Корзина пуста')),browse(),
-      button(t('جرّب طلبًا جاهزًا|Try a sample order|Örnek sipariş dene|Essayer une commande|Пример заказа'),()=>addItem(0,'A'),'primary','plus')));
+      button(t('جرّب طلبًا جاهزًا|Try a sample order|Örnek sipariş dene|Essayer une commande|Пример заказа'),()=>addItem(0,'A'),'primary','plus','sample')));
     if(id==='cart'){
       const remove=t('حذف|Remove|Sil|Retirer|Удалить');
       const empty=t('مسح السلة|Clear cart|Sepeti temizle|Vider le panier|Очистить корзину');
@@ -129,6 +132,7 @@
         const step=delta=>{
           const b=button(delta>0?'+':'−',()=>change(delta),'soft');
           b.dataset.step=i+'_'+delta;
+          if(delta>0)b.dataset.guide='more-units';
           b.setAttribute('aria-label',p.name+' '+l.tier+' · '+qty+' '+(delta>0?'+1':'−1'));
           b.disabled=delta<0&&l.count===1;
           return b;
@@ -140,7 +144,7 @@
       return stack(row(browse(),button(add,()=>go('sale'),'soft','plus')),s.lines.map(line),
         card(heading(t('ملخص السلة|Cart summary|Sepet özeti|Résumé du panier|Сводка корзины')),
           row(catalog,strong(number.format(s.lines.length))),row(qty,strong(number.format(count))),row(total,amount(sum)),
-          button(t('إنشاء الفاتورة|Create invoice|Fatura oluştur|Créer la facture|Создать счёт'),()=>go('invoice'),'primary','invoice'),
+          button(t('إنشاء الفاتورة|Create invoice|Fatura oluştur|Créer la facture|Создать счёт'),()=>go('invoice'),'primary','invoice','checkout'),
           button(empty,()=>popup(empty,row(qty,strong(number.format(count))),button(empty,()=>{s.lines=[];refresh()},'danger','trash'),
             button(t('إلغاء|Cancel|İptal|Annuler|Отмена'),close,'soft')),'danger','trash')));
     }
@@ -153,11 +157,12 @@
     const dateInvalid=t('اختر تاريخاً صالحاً|Choose a valid date|Geçerli bir tarih seçin|Choisissez une date valide|Укажите верную дату');
     const choose=t('اختر الشركة|Select company|Şirket seç|Choisir la société|Выберите компанию');
     const buyerField=select(company,[choose,...buyers],s.buyer+1,v=>{s.buyer=Number(v)-1;refresh()});
+    buyerField.querySelector('select').dataset.guide='buyer';
     const complete=1+Number(s.buyer>=0)+Number(Boolean(s.load));
     const invoice={lines:s.lines.map(l=>({...l})),buyer:s.buyer,unit:s.unit,issue:s.issue,load:s.load};
     const isSaved=JSON.stringify(invoice)===JSON.stringify(s.saved);
     const saveInvoice=()=>{s.saved=invoice;refresh();toast(saved)};
-    const saveButton=()=>button(save,saveInvoice,'primary','check');
+    const saveButton=()=>button(save,saveInvoice,'primary','check','save-invoice');
     const summary=()=>stack(row(heading(proforma),badge('A5000')),row(company,strong(buyers[s.buyer])),
       row(registration,strong(date(s.issue))),row(loading,strong(date(s.load))),
       s.lines.map(l=>card(strong(products[l.index].name),row(price+' '+l.tier+' × '+number.format(l.count),converted(lineTotal(l))))),
@@ -204,6 +209,6 @@
         button(qty+' · '+number.format(count),()=>go('cart'),'soft','cart'),
         button(s.load?date(s.load):loading,()=>loadingField.querySelector('input').focus(),'soft','calendar'),
         row(total,converted(sum)),
-        button(preview,show,'soft','eye'),complete===3 && (isSaved?hint(saved):saveButton())));
+        button(preview,show,'soft','eye','preview'),complete===3 && (isSaved?hint(saved):saveButton())));
   });
 })();

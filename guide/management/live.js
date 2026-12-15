@@ -71,12 +71,12 @@
       box('row',
         button(t('الرسائل|Messages|Mesajlar|Messages|Сообщения') + (s.read ? '' : ' · 2'),
           () => { s.read = true; go('inbox', 'chat'); }, 'soft', 'send'),
-        button(alerts + ' · ' + (requestCount + s.pending.filter(Boolean).length), updates, 'soft', 'bell'))),
+        button(alerts + ' · ' + (requestCount + s.pending.filter(Boolean).length), updates, 'soft', 'bell','alerts'))),
       apps.map(([label, topic, app, src], i) => {
         const launch = button(label, () => go(topic, app));
         launch.prepend(logo(src));
         return card(box('between', launch, button(t('إدارة|Manage|Yönet|Gérer|Управление'),
-          () => open(i), 'soft', 'settings')), s.pending[i] && hint(renew + ' · ' + pending));
+          () => open(i), 'soft', 'settings','manage-app')), s.pending[i] && hint(renew + ' · ' + pending));
       }),
       box('grid2', button(t('إدارة الشركة|Company|Şirket|Entreprise|Компания'), () => go('access'), 'primary', 'people'),
         button(devices, () => go('devices'), 'soft', 'settings')));
@@ -164,8 +164,8 @@
           : button(renew, () => popup(renew, status(),
             hint(t('طلب تجريبي للمراجعة دون خصم.|Demo review only. No charge.|Ücretsiz demo talebi.|Demande de démonstration sans frais.|Демонстрационная заявка без списаний.')),
             button(t('إرسال الطلب|Send request|İstek gönder|Envoyer la demande|Отправить заявку'),
-              () => { s.pending[i] = true; finish(pending); }, 'primary', 'send')), 'primary', 'calendar'),
-        button(t('تحديث الحالة|Refresh status|Durumu yenile|Actualiser|Обновить статус'), () => finish(refreshed), 'soft'),
+              () => { s.pending[i] = true; finish(pending); }, 'primary', 'send','request-renewal')), 'primary', 'calendar','renew'),
+        button(t('تحديث الحالة|Refresh status|Durumu yenile|Actualiser|Обновить статус'), () => finish(refreshed), 'soft','','status'),
         button(t('المكافآت والترتيب|Rewards and ranking|Ödüller ve sıralama|Récompenses et classement|Награды и рейтинг'),
           () => go('manage', 'chat'), '', 'chart'),
         button(login, () => go('access'), '', 'people'), company());
@@ -178,12 +178,13 @@
       const summary = () => popup(review, title(names[s.selected]),
         apps.map(([label], i) => box('between', label, box('pill', state(member.draft[i])))),
         dirty ? button(t('تأكيد الحفظ|Confirm save|Kaydı onayla|Confirmer|Сохранить'),
-          () => { member.access = [...member.draft]; finish(); }, 'primary', 'check')
+          () => { member.access = [...member.draft]; finish(); }, 'primary', 'check','save-access')
           : hint(t('لا تغييرات للحفظ|No changes to save|Değişiklik yok|Aucune modification|Нет изменений')));
       return stack(card(title(login), choose(),
         apps.map(([label, , , src], i) => {
           const entry = toggle(label + ' · ' + state(member.draft[i]), member.draft[i],
             () => { member.draft[i] = !member.draft[i]; refresh(); });
+          entry.dataset.guide='access';
           entry.prepend(logo(src));
           return entry;
         }),
@@ -192,7 +193,7 @@
             () => { member.draft.fill(true); refresh(); }, 'soft', 'check'),
           dirty && button(t('تراجع|Undo|Geri al|Annuler|Отменить'),
             () => { member.draft = [...member.access]; refresh(); }, 'soft', 'back')),
-        button(review, summary, 'primary', 'eye')), company());
+        button(review, summary, 'primary', 'eye','review-access')), company());
     }
 
     const policies = [
@@ -217,7 +218,7 @@
           employee.approved = approved;
           s.selected = i;
           finish(approved ? t('تم السماح|Approved|Onaylandı|Approuvé|Одобрено') : t('تم الرفض|Rejected|Reddedildi|Refusé|Отклонено'));
-        }, approved ? 'primary' : 'danger', 'check'));
+        }, approved ? 'primary' : 'danger', 'check','confirm-request'));
     };
     const save = t('حفظ الإعداد|Save setting|Ayarı kaydet|Enregistrer|Сохранить');
     return stack(
@@ -226,13 +227,17 @@
       !requestCount && hint(t('لا توجد طلبات معلقة|No pending requests|Bekleyen talep yok|Aucune demande en attente|Нет ожидающих запросов')),
       s.workers.map((person, i) => person.request && card(
         box('between', title(names[i]), box('pill', person.request)),
-        box('grid2', button(allow, () => decide(person, i, true), 'primary', 'check'),
-          button(reject, () => decide(person, i, false), 'danger', 'close')))),
+        box('grid2', button(allow, () => decide(person, i, true), 'primary', 'check','device-request'),
+          button(reject, () => decide(person, i, false), 'danger', 'close','device-request')))),
       card(choose(),
         box('between', hint(t('الأجهزة الإضافية المرتبطة|Linked extra devices|Bağlı ek cihazlar|Appareils associés|Дополнительные устройства')),
           box('pill', String(member.linked))),
         title(t('الدخول من جهاز آخر|Sign in on another device|Başka cihazdan giriş|Connexion sur un autre appareil|Вход с другого устройства')),
-        policies.map((label, i) => toggle(label, member.choice === i, () => { member.choice = i; refresh(); })),
+        policies.map((label, i) => {
+          const option=toggle(label,member.choice===i,()=>{member.choice=i;refresh()});
+          if(i===1)option.dataset.guide='approval';
+          return option;
+        }),
         hint(descriptions[member.choice]),
         button(save, () => popup(save, title(names[s.selected]), policies[member.choice], hint(descriptions[member.choice]),
           button(confirm, () => {
@@ -240,13 +245,13 @@
             if (member.policy !== 1) { member.request = ''; member.approved = false; }
             if (member.policy === 2) member.linked = 0;
             finish();
-          }, 'primary', 'check')), 'primary', 'check'),
+          }, 'primary', 'check','confirm-policy')), 'primary', 'check','save-policy'),
         member.choice === member.policy && member.policy === 1 && !member.request && (
           member.approved ?
             button(t('تجربة إعادة الدخول من الجهاز نفسه|Retry sign-in on that device|Aynı cihazdan tekrar gir|Réessayer sur le même appareil|Повторить вход с этого устройства'),
-              () => { member.approved = false; member.linked++; finish(); }, 'soft', 'check')
+              () => { member.approved = false; member.linked++; finish(); }, 'soft', 'check','sign-in')
             : button(t('محاكاة طلب دخول|Simulate sign-in request|Giriş talebini dene|Simuler une demande|Имитировать запрос'),
-              () => { member.request = 'D' + (++s.sequence); refresh(); }, 'soft', 'plus')),
+              () => { member.request = 'D' + (++s.sequence); refresh(); }, 'soft', 'plus','simulate')),
         member.choice === member.policy && member.policy !== 2 && button(pair, pairDevice, 'soft', 'settings')));
   }
 

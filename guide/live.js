@@ -51,32 +51,36 @@ const WowGuide = (() => {
     const parts=[top,body,tabs];
     panel.replaceChildren(...parts,sheet,notice);
     let origin, timer, context, end=()=>{}, external;
+    const coach=createCoach({panel,sheet,el,icon,pause,close,state});
     const toast=msg=>{
       clearTimeout(timer);notice.textContent=msg;
       timer=setTimeout(()=>notice.textContent='',2700);
     };
     function close(restore=true){
       if(sheet.hidden)return false;
+      if(restore)coach.dismissed();
       sheet.hidden=true;sheet.replaceChildren();
       for(const node of parts) node.inert=false;
       if(restore && origin?.isConnected) origin.focus({preventScroll:true});
       origin=null;
+      coach.update();
       return true;
     }
-    const button=(label,fn,cls='',image='')=>el('button',{type:'button',class:cls,onclick:fn},image && icon(image),label);
-    function glyph(label,fn,name,cls=''){
-      const b=button('',fn,'glyph '+cls,name);
+    const button=(label,fn,cls='',image='',guide)=>el('button',{type:'button',class:cls,onclick:fn,'data-guide':guide},image && icon(image),label);
+    function glyph(label,fn,name,cls='',guide){
+      const b=button('',fn,'glyph '+cls,name,guide);
       b.title=label;b.setAttribute('aria-label',label);
       return b;
     }
     function popup(title,...children){
-      const dismiss=glyph(context.t('إغلاق|Close|Kapat|Fermer|Закрыть'),()=>close(),'close');
+      const dismiss=glyph(context.t('إغلاق|Close|Kapat|Fermer|Закрыть'),()=>close(),'close','','dismiss');
       if(sheet.hidden) origin=document.activeElement;
       for(const node of parts) node.inert=true;
       const card=el('div',{class:'sim-sheet',role:'dialog','aria-modal':'true','aria-label':title},
         el('div',{class:'sheet-title'},el('strong',{},title),dismiss),...children);
       sheet.replaceChildren(card);sheet.hidden=false;
       dismiss.focus({preventScroll:true});
+      coach.update();
     }
     sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
     sheet.addEventListener('keydown',e=>{
@@ -88,7 +92,7 @@ const WowGuide = (() => {
       }
     });
     for(const type of ['pointerdown','focusin','input']) panel.addEventListener(type,pause);
-    function reset(){states.clear();refresh(true);toast(context.t('بدأت تجربة جديدة|Demo reset|Demo sıfırlandı|Démo réinitialisée|Пример сброшен'))}
+    function reset(){states.clear();refresh(true);coach.restart();toast(context.t('بدأت تجربة جديدة|Demo reset|Demo sıfırlandı|Démo réinitialisée|Пример сброшен'))}
     function menu(){
       const {topics,t,language,app,id}=context;
       const s=state(app);
@@ -146,6 +150,7 @@ const WowGuide = (() => {
         if(item.id===id)b.setAttribute('aria-current','page');
         b.title=label;return b;
       }));
+      coach.update();
     }
     function render(app,id,lang,language,t,name,topics){
       context={app,id,lang,language,t,topics,money:(n,currency='USD')=>new Intl.NumberFormat(lang,{style:'currency',currency,currencyDisplay:'narrowSymbol',minimumFractionDigits:0,maximumFractionDigits:2}).format(n)};
@@ -155,8 +160,9 @@ const WowGuide = (() => {
       top.replaceChildren(glyph(t('رجوع|Back|Geri|Retour|Назад'),()=>app==='chat'&&id==='conversation'?navigate(app,'inbox'):back(),'back','mirror'),
         el('div',{},el('strong',{},title),el('small',{},name+' · '+t('تجربة|Demo|Demo|Démo|Демо'))),glyph(more,menu,'more'));
       panel.dataset.topic=id;refresh(true);
+      coach.start(context);
     }
-    return {render,close,open:()=>!sheet.hidden,shortcut:()=>{close(false);external?.()},dispose:()=>{end();end=()=>{};close(false)}};
+    return {render,close,coach,open:()=>!sheet.hidden,shortcut:()=>{close(false);external?.()},dispose:()=>{end();end=()=>{};close(false)}};
   }
   return {register:(app,make)=>apps.set(app,make),create,paths};
 })();

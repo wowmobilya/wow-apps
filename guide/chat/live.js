@@ -43,7 +43,7 @@ WowGuide.register('chat', ctx=>{
   }
   if(id==='inbox'){
     const label=t('بحث في المحادثات|Search chats|Sohbetlerde ara|Rechercher une discussion|Поиск чатов');
-    const search=el('input',{type:'search',placeholder:label,'aria-label':label,value:s.q||'',oninput:()=>{s.q=search.value;list()}});
+    const search=el('input',{'data-guide':'find-peer',type:'search',placeholder:label,'aria-label':label,value:s.q||'',oninput:()=>{s.q=search.value;list()}});
     const clear=glyph(t('مسح البحث|Clear search|Aramayı temizle|Effacer la recherche|Очистить поиск'),()=>{
       s.q=search.value='';list();search.focus();
     },'close','soft');
@@ -56,6 +56,7 @@ WowGuide.register('chat', ctx=>{
       list();
       if(!i)toast(t('كل المحادثات|All chats|Tüm sohbetler|Toutes les discussions|Все чаты')+' · '+count(rows.childElementCount));
     }));
+    filters[0].dataset.guide='all-chats';
     function list(){
       filters.forEach((b,i)=>{b.className=!!i===!!s.unreadOnly?'active':'soft';b.setAttribute('aria-pressed',!!i===!!s.unreadOnly)});
       clear.hidden=!search.value;rows.replaceChildren();
@@ -63,6 +64,7 @@ WowGuide.register('chat', ctx=>{
       for(const i of [0,1,2]){
         if((s.unreadOnly&&!s.unread[i])||![people[i],['سامر حسن','يوسف علي','عمر نور'][i],['Samer Hassan','Yusuf Ali','Omar Nour'][i]].some(n=>n.toLocaleLowerCase(lang).includes(q)))continue;
         const row=button(person(i,last(i)),()=>{s.peer=i;s.unread[i]=false;s.q='';s.unreadOnly=false;go('conversation')},'contact');
+        row.dataset.guide='open-peer';
         if(s.unread[i])row.append(el('span',{class:'unread','aria-label':unread},count(1)));
         rows.append(row);
       }
@@ -79,7 +81,7 @@ WowGuide.register('chat', ctx=>{
     const chat=block('bubbles');
     chat.setAttribute('role','log');
     chat.setAttribute('aria-label',people[peer]);
-    const input=el('input',{type:'text',maxlength:300,dir:'auto',autocomplete:'off',
+    const input=el('input',{'data-guide':'compose',type:'text',maxlength:300,dir:'auto',autocomplete:'off',
       'aria-label':t('رسالة|Message|Mesaj|Message|Сообщение'),value:s.drafts[peer]??(peer===0?preset:''),
       placeholder:t('اكتب رسالة|Message|Mesaj yaz|Message|Сообщение'),
       oninput:()=>{s.drafts[peer]=input.value;syncComposer()},onkeydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}}});
@@ -190,11 +192,11 @@ WowGuide.register('chat', ctx=>{
       }
       popup(searchLabel,field,rows);render();field.focus();
     }
-    const sendButton=glyph(send,submit,'send','primary mirror'),voiceButton=glyph(audio,mic,'mic','primary');
+    const sendButton=glyph(send,submit,'send','primary mirror','send'),voiceButton=glyph(audio,mic,'mic','primary');
     function syncComposer(){sendButton.hidden=!input.value.trim();voiceButton.hidden=!sendButton.hidden}
     syncComposer();
     const result=block('thread',block('chat-head',button(person(peer,t('متصل|Online|Çevrimiçi|En ligne|В сети')),
-      ()=>popup(people[peer],person(peer),button(voice,()=>call(false),'soft','call'),button(video,()=>call(true),'soft','video')),'contact'),
+      ()=>popup(people[peer],person(peer),button(voice,()=>call(false),'soft','call'),button(video,()=>call(true),'soft','video')),'contact','','identity'),
       glyph(video,()=>call(true),'video'),glyph(voice,()=>call(false),'call')),chat,
       block('composer',block('row',glyph(searchLabel,find,'search'),glyph(photo,attach,'camera'),glyph(t('تعابير|Emoji|Emoji|Émojis|Эмодзи'),emojis,'smile')),
         block('row',input,sendButton,voiceButton)));
@@ -211,15 +213,15 @@ WowGuide.register('chat', ctx=>{
       const i=queue.shift();
       const choose=v=>{s.permissions[i]=v;s.selected[i]=false;next(queue)};
       popup(names[i],msg(t('تجربة فقط، لا تتغير إعدادات الهاتف.|Demo only. Device settings stay unchanged.|Yalnızca demo. Ayarlar değişmez.|Simulation sans modifier le téléphone.|Демо без изменения настроек телефона.')),
-        button(allow,()=>choose(true),'primary','check'),button(deny,()=>choose(false),'soft'));
+        button(allow,()=>choose(true),'primary','check','permission-'+i),button(deny,()=>choose(false),'soft','','permission-'+i));
     }
-    return stack(card(names.map((name,i)=>el('label',{},el('input',{type:'checkbox',checked:s.selected[i],onchange:e=>{s.selected[i]=e.target.checked}}),
+    return stack(card(names.map((name,i)=>el('label',{},el('input',{'data-guide':'pick-permission',type:'checkbox',checked:s.selected[i],onchange:e=>{s.selected[i]=e.target.checked}}),
       icon(['bell','camera','mic'][i]),name,s.permissions[i]!=null&&el('small',{},s.permissions[i]?allow:deny)))),
       button(ask,()=>{
         const queue=[0,1,2].filter(i=>s.selected[i]);
         if(!queue.length){toast(t('حدّد إذنًا أولًا|Select a permission|Bir izin seç|Choisissez une autorisation|Выберите разрешение'));return}
         next(queue);
-      },'primary'),
+      },'primary','','request'),
       button(t('لاحقًا|Later|Daha sonra|Plus tard|Позже'),()=>go('inbox'),'soft'),
       button(t('إعادة التجربة|Try again|Tekrar dene|Réessayer|Повторить'),()=>{delete s.permissions;delete s.selected;refresh()},'soft','reset'));
   }
@@ -241,13 +243,13 @@ WowGuide.register('chat', ctx=>{
     const envelope=block('envelope'+(s.opened?' opened':''),block('wallet',block('liner'),
       el('img',{class:'note',src:'chat/wow-reward-100.jpg',alt:''}),pocket,block('flap')));
     return stack(block('reward',envelope,
-      el('strong',{class:'sum'},dollar(100)),el('p',{},reason),button(s.opened?t('إعادة العرض|Replay|Tekrar izle|Revoir|Повторить'):open,show,'primary wide','mail')),
+      el('strong',{class:'sum'},dollar(100)),el('p',{},reason),button(s.opened?t('إعادة العرض|Replay|Tekrar izle|Revoir|Повторить'):open,show,'primary wide','mail','open-envelope')),
       card(block('between',msg(t('المتبقي للصرف|Pending payout|Ödenecek|Reste à payer|К выплате')),el('bdi',{class:'price'},dollar(s.earned[3]*100))),
-        button(profile,()=>go('progress'),'soft','badge')));
+        button(profile,()=>go('progress'),'soft','badge','profile')));
   }
   if(id==='progress'){
     const current=s.balances[3];
-    const calculator=el('input',{type:'range',min:0,max:12,step:1,value:s.extra??0,'aria-label':points,oninput:calculate});
+    const calculator=el('input',{'data-guide':'points',type:'range',min:0,max:12,step:1,value:s.extra??0,'aria-label':points,oninput:calculate});
     const total=el('strong',{class:'price'}),bar=el('progress',{max:10,'aria-label':points}),next=el('div',{'aria-live':'polite'});
     function calculate(){
       s.extra=+calculator.value;
@@ -258,21 +260,21 @@ WowGuide.register('chat', ctx=>{
         el('bdi',{},'+'+dollar((earned-s.earned[3])*100)));
     }
     calculate();
-    return stack(card(person(3,score(3)+' · #'+count(rank(3))),button(history,()=>log(3),'soft','calendar')),
+    return stack(card(person(3,score(3)+' · #'+count(rank(3))),button(history,()=>log(3),'soft','calendar','history')),
       card(el('h3',{},t('جرّب إضافة نقاط|Try adding points|Puan eklemeyi dene|Simuler des points|Добавить баллы')),total,bar,calculator,next),
-      button(boarding,()=>go('board'),'primary','people'));
+      button(boarding,()=>go('board'),'primary','people','board'));
   }
   if(id==='board'){
     const q=t('بحث بالاسم|Find a person|İsim ara|Rechercher un nom|Поиск по имени');
     const search=el('input',{type:'search',placeholder:q,'aria-label':q,oninput:show});
-    const list=stack(),sort=button('',()=>{s.asc=!s.asc;show()},'soft','chart');
+    const list=stack(),sort=button('',()=>{s.asc=!s.asc;show()},'soft','chart','sort');
     function show(){
       sort.replaceChildren(icon('chart'),t(s.asc?'الأقل أولًا|Lowest first|Önce en düşük|Ordre croissant|По возрастанию':'الأعلى أولًا|Highest first|Önce en yüksek|Ordre décroissant|По убыванию'));
       list.replaceChildren();
       const filtered=people.map((_,i)=>i).filter(i=>people[i].toLocaleLowerCase(lang).includes(search.value.trim().toLocaleLowerCase(lang)));
       filtered.sort((a,b)=>(s.balances[b]-s.balances[a])*(s.asc?-1:1));
       for(const i of filtered){
-        const b=button(person(i,score(i)),()=>log(i),'contact');
+        const b=button(person(i,score(i)),()=>log(i),'contact','','ranking');
         b.append(el('bdi',{class:'pill'},'#'+count(rank(i))));list.append(b);
       }
       if(!filtered.length)list.append(msg(none));
@@ -291,7 +293,7 @@ WowGuide.register('chat', ctx=>{
     const label=t(sign>0?'منح نقاط|Award points|Puan ver|Ajouter des points|Начислить баллы':'خصم نقاط|Deduct points|Puan düş|Retirer des points|Списать баллы');
     const amount=el('input',{type:'number',min:1,max:1000,step:1,value:2,inputmode:'numeric','aria-label':points,oninput:calc});
     const because=t('السبب|Reason|Sebep|Motif|Причина');
-    const note=el('input',{maxlength:70,placeholder:reason,'aria-label':because});
+    const note=el('input',{'data-guide':'reason',maxlength:70,placeholder:reason,'aria-label':because});
     const forecast=el('strong',{'aria-live':'polite'});
     const submit=button(confirm,()=>{
       if(submit.disabled||!s.enabled)return;
@@ -301,7 +303,7 @@ WowGuide.register('chat', ctx=>{
       s.earned[i]+=bonus/100;
       s.history.unshift({i,reason:note.value.trim(),delta,bonus});
       refresh();toast(result+(bonus?' · +'+dollar(bonus):''));
-    },'primary','check');
+    },'primary','check','commit-points');
     function calc(){
       submit.disabled=!amount.checkValidity()||!amount.value;
       const n=s.balances[i]+sign*Number(amount.value);
@@ -309,12 +311,12 @@ WowGuide.register('chat', ctx=>{
     }
     calc();popup(label,person(i,score(i)),el('label',{},points,amount),el('label',{},because,note),forecast,submit);
   }
-  return stack(card(el('label',{},el('input',{type:'checkbox',checked:s.enabled,onchange:e=>{s.enabled=e.target.checked;refresh()}}),active)),
+  return stack(card(el('label',{},el('input',{'data-guide':'enable',type:'checkbox',checked:s.enabled,onchange:e=>{s.enabled=e.target.checked;refresh()}}),active)),
     s.enabled&&card(choose(assistant,s.pending??s.assistant??-1,v=>{s.pending=v},true),
       button(t('تحديث التفويض|Update delegation|Yetkiyi güncelle|Mettre à jour|Обновить доступ'),()=>{s.assistant=s.pending??s.assistant??-1;toast(result)},'soft','check')),
     s.enabled&&card(choose(t('العامل|Employee|Çalışan|Employé|Сотрудник'),s.worker,i=>{s.worker=i;refresh()}),
       el('strong',{class:'price'},score(s.worker)),
-      block('grid2',button(t('منح|Award|Ekle|Ajouter|Дать'),()=>adjust(1),'primary','plus'),button(t('خصم|Deduct|Düş|Retirer|Снять'),()=>adjust(-1),'danger','minus')),
+      block('grid2',button(t('منح|Award|Ekle|Ajouter|Дать'),()=>adjust(1),'primary','plus','adjust'),button(t('خصم|Deduct|Düş|Retirer|Снять'),()=>adjust(-1),'danger','minus','adjust')),
       button(history,()=>log(s.worker),'soft','calendar')),
     button(boarding,()=>go('board'),'soft','people'));
 });
