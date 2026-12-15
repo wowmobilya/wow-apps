@@ -269,3 +269,6 @@
     font-size:max(1em,16px);padding-block:3px;padding-inline:.4em
   }
 }
+
+.player-wait{position:absolute;bottom:8%;padding:.3em .75em;background:#071e28db;color:white;border-radius:2em;font-size:.88em}
+.guide-player[data-mode=mini] .player-wait{font-size:10px;bottom:auto}

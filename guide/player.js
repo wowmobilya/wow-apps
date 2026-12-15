@@ -15,7 +15,8 @@ function createGuidePlayer({viewport,panel,launcher,icon,text,pause,onReturn}){
   const detail=make('small','',info);
   const watch=make('div','player-watch',box);
   const video=make('video','',watch);
-  video.playsInline=true;video.muted=true;video.loop=true;video.preload='none';
+  video.playsInline=true;video.muted=true;video.preload='none';
+  const wait=make('span','player-wait',watch);wait.hidden=true;wait.setAttribute('role','status');
   const initials=make('strong','player-avatar',watch);
   const line=make('div','player-line',box);
   const clock=make('bdi','',line);clock.dir='ltr';
@@ -41,13 +42,14 @@ function createGuidePlayer({viewport,panel,launcher,icon,text,pause,onReturn}){
   const mute=button(controls,'mute',()=>{muted=!muted;translate()});
   const toggle=button(controls,'video',()=>{
     camera=!camera;
-    if(camera)play();else{exitExternal();video.pause()}
+    if(camera)play();else{exitExternal();pauseVideo()}
     translate();
   });
-  const playback=button(controls,'play',()=>video.paused?play():video.pause());
+  const playback=button(controls,'play',()=>video.paused?play():pauseVideo());
   const hang=button(controls,'end',stop);
   const restore=button(box,'restore',e=>{if(!moved||e.detail===0)expand()});
   const close=button(box,'close',stop);
+  let requested=false;
   let current,muted,camera,started,interval,origin,motion,drag,moved=false,tick=0;
   let corner='br',generation=0,failed=false;
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -67,6 +69,8 @@ function createGuidePlayer({viewport,panel,launcher,icon,text,pause,onReturn}){
     initials.textContent=name.textContent.split(' ').map(w=>w[0]).join('');
     video.setAttribute('aria-label',text('عرض نموذج أريكة|Sofa model preview|Kanepe modeli|Modèle de canapé|Модель дивана'));
     video.hidden=!camera||failed;
+    wait.textContent=text('تحميل الفيديو…|Loading video…|Video yükleniyor…|Chargement…|Загрузка…');
+    wait.hidden=video.hidden||!requested||video.readyState>=3;
     initials.hidden=!video.hidden;
     clock.hidden=mute.hidden=toggle.hidden=!call;
     playback.hidden=!camera;
@@ -87,16 +91,29 @@ function createGuidePlayer({viewport,panel,launcher,icon,text,pause,onReturn}){
     label(playback,video.paused?'play':'pause',video.paused?'تشغيل|Play|Oynat|Lire|Смотреть':'إيقاف مؤقت|Pause|Duraklat|Pause|Пауза');
     box.classList.toggle('paused',video.paused&&camera);
   }
+  function pauseVideo(){
+    requested=false;wait.hidden=true;video.pause();
+  }
   function play(){
     if(!current||!camera)return;
-    if(!video.hasAttribute('src')||failed){failed=false;video.src='chat/studio-sofa.mp4';translate()}
+    requested=true;
+    if(!video.hasAttribute('src')||failed){failed=false;video.src='chat/studio-sofa.mp4?v=10';translate()}
     const id=generation;
     video.play().catch(e=>{
       if(!current||id!==generation||e.name==='AbortError')return;
-      failed=e.name!=='NotAllowedError';translate();
+      requested=false;failed=e.name!=='NotAllowedError';translate();
     });
   }
-  video.onplay=video.onpause=playLabel;
+  // A native loop can stall on the last sample in WebKit after a pause.
+  // Replay on the same element without replacing the source or overriding a user pause.
+  video.onended=()=>{
+    if(!requested||!current||!camera||!video.ended||failed)return;
+    video.currentTime=0;play();
+  };
+  video.onwaiting=()=>{wait.hidden=!requested||!current||!camera};
+  video.onplaying=()=>{wait.hidden=true};
+  video.onplay=playLabel;
+  video.onpause=()=>{wait.hidden=true;playLabel()};
   video.onloadedmetadata=translate;
   video.onerror=()=>{if(current&&video.hasAttribute('src')){failed=true;translate()}};
   function exitExternal(){
@@ -163,7 +180,7 @@ function createGuidePlayer({viewport,panel,launcher,icon,text,pause,onReturn}){
     if(!current)return;
     const focus=box.contains(document.activeElement);
     generation++;current=null;clearInterval(interval);
-    exitExternal();video.pause();video.removeAttribute('src');video.load();
+    exitExternal();pauseVideo();video.removeAttribute('src');video.load();
     motion?.cancel();drag=null;box.hidden=true;
     panel.inert=launcher.inert=false;viewport.querySelector('.lesson').inert=false;
     if(focus)(origin?.isConnected?origin:viewport.closest('.glass')).focus({preventScroll:true});
