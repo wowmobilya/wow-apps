@@ -105,9 +105,11 @@
 #page .call-preview{display:grid;place-items:center;min-height:9em;background:var(--faint);border-radius:var(--radius);overflow:hidden}
 #page .call-preview .avatar{font-size:2em}
 /* Apply the same paper layers as the in-app reward with a localized recipient. */
-#page .reward{display:grid;justify-items:center;gap:.48em;text-align:center;color:white;background:radial-gradient(ellipse at 45% 25%,#0c6365,#062d3c 75%);border-radius:var(--radius);padding:.75em}
+#page .reward{display:grid;justify-items:center;gap:.25em;text-align:center;color:white;background:radial-gradient(ellipse at 45% 25%,#0c6365,#062d3c 75%);border-radius:var(--radius);padding:.45em .72em}
+#page[data-topic=moment] .card{gap:.25em;padding:.44em .65em}
+#page[data-topic=moment] .stack{gap:.42em}
 #page .reward .sum{font-size:1.45em;color:#ffe6aa}
-#page .envelope{--ivory:url('chat/wow-reward-ivory.webp');position:relative;width:94%;aspect-ratio:1.12;isolation:isolate}
+#page .envelope{--ivory:url('chat/wow-reward-ivory.webp');position:relative;width:78%;aspect-ratio:1.12;isolation:isolate}
 #page .wallet{position:absolute;inset:45.5% 3.3% 3%;transform:translateY(-41%);background:var(--ivory) center bottom/100% 200% no-repeat}
 #page .wallet:before{content:'';position:absolute;inset:3% 2%;border-radius:4%;box-shadow:0 8px 10px -5px #00131db8;background:linear-gradient(115deg,#d9be95,#f9eed8 60%,#d0af7e)}
 #page :is(.flap,.liner){position:absolute;inset:1% 0 56%;transform-origin:50% 0}
