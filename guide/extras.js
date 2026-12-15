@@ -136,3 +136,18 @@ extras.showroom = {
     "Что значит «2 из 3»?|Нажмите на незаполненный пункт, чтобы перейти к нему. Проверяются выбор клиента, количество изделий и дата погрузки.|Прибавляет ли +15 дни к текущей погрузке?|Отсчёт идёт от даты регистрации. Если после +15 выбрать +30, погрузка назначается через 30 дней после регистрации, а не 45."
   ]
 };
+
+extras.chat.conversation=[
+  'لماذا أرى الميكروفون بدل زر الإرسال؟|ابدأ بكتابة رسالتك ليظهر زر الإرسال مكان الميكروفون.|هل «تم التسليم» تعني أن سامر قرأ رسالتي؟|«تم التسليم» تعني أن الرسالة وصلت. ابحث عن «تمت القراءة» أو انتظر ردّ سامر لتأكيد الموعد.',
+  'Why do I see a microphone?|Start typing a message. The microphone changes to the Send button.|Does Delivered mean Samer read it?|Delivered means the message arrived. Look for Read or wait for Samer’s reply to confirm the time.',
+  'Neden mikrofon görüyorum?|Mesajını yazmaya başlayınca mikrofonun yerini Gönder düğmesi alır.|İletildi, Samer’in mesajı okuduğu anlamına mı gelir?|İletildi, mesajın ulaştığını gösterir. Okundu bilgisini kontrol et veya saati teyit etmek için Samer’in yanıtını bekle.',
+  'Pourquoi vois-je un micro ?|Commencez à écrire. Le bouton Envoyer remplace le micro.|« Distribué » signifie-t-il que Samer a lu le message ?|« Distribué » indique que le message est arrivé. Cherchez la mention « Lu » ou attendez la réponse de Samer pour confirmer l’heure.',
+  'Почему я вижу микрофон?|Начните вводить текст. Вместо микрофона появится кнопка «Отправить».|«Доставлено» означает, что Самер прочитал сообщение?|Этот статус означает, что сообщение дошло. Проверьте отметку «Прочитано» или дождитесь ответа Самера, чтобы подтвердить время.'
+];
+extras.chat.inbox=[
+  'لماذا لا أجد المحادثة؟|اختر «الكل» وجرّب كتابة جزء من الاسم. اضغط «مسح البحث» للعودة إلى القائمة.|كيف أجد رسالة عن الأريكة؟|افتح محادثة سامر، ثم اختر «بحث في الرسائل» واكتب «أريكة».',
+  'Why can’t I find the chat?|Choose All and try part of the name. Tap Clear search to return to the list.|How do I find the message about the sofa?|Open Samer’s chat, choose Search messages and type “أريكة” (sofa).',
+  'Sohbeti neden bulamıyorum?|Tümü’nü seç ve adın bir kısmını yaz. Listeye dönmek için Aramayı temizle’ye dokun.|Kanepeyle ilgili mesajı nasıl bulurum?|Samer ile sohbeti aç. Mesajlarda ara alanına “أريكة” (kanepe) yaz.',
+  'Pourquoi la discussion reste-t-elle introuvable ?|Sélectionnez Toutes et essayez une partie du nom. Touchez « Effacer la recherche » pour retrouver la liste.|Comment retrouver le message sur le canapé ?|Ouvrez la discussion avec Samer. Dans « Rechercher des messages », tapez « أريكة » (canapé).',
+  'Почему я не нахожу чат?|Выберите «Все» и введите часть имени. Нажмите «Очистить поиск», чтобы вернуться к списку.|Как найти сообщение о диване?|Откройте чат с Самером и введите «أريكة» (диван) в поле «Поиск сообщений».'
+];

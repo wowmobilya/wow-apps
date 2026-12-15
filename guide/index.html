@@ -9,11 +9,11 @@
 <meta name="description" content="شرح مصوّر لأقسام واو شات والإدارة والمحاسبة والمعرض، مع أمثلة وخطوات حسب صلاحياتك.">
 <link rel="icon" href="/chat/icon-192.png">
 <link rel="preload" href="/chat/fonts/alexandria.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="guide.css?v=2">
+<link rel="stylesheet" href="guide.css?v=3">
 <script async src="/motion.min.js"></script>
-<script defer src="topics.js"></script>
-<script defer src="extras.js"></script>
-<script defer src="guide.js?v=2"></script>
+<script defer src="topics.js?v=3"></script>
+<script defer src="extras.js?v=3"></script>
+<script defer src="guide.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -52,6 +52,7 @@
       <p id="tip"></p>
       <div id="answers"></div>
       <div class="actions">
+        <button id="sendDemo" type="button" class="primary" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
         <button id="play" class="primary" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg><span></span></button>
         <button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6M7 11l-2 2a4.3 4.3 0 006 6l2-2m-2-10 2-2a4.3 4.3 0 016 6l-2 2"/></svg><span></span></button>
         <input id="address" readonly hidden dir="ltr">
@@ -70,7 +71,7 @@
               <svg viewBox="0 0 55 13"><path d="M1 11v-1m3 1V8m3 3V5m3 6V2M16 4q7-6 14 0m-11 3q4-4 8 0m-5 3h2"/><rect x="35" y="2" width="17" height="9" rx="2.5" stroke-width="1.15"/><path d="M54 5.5v2"/><rect x="36.6" y="3.6" width="11" height="5.8" rx="1.25" stroke="none" fill="currentColor"/></svg>
             </div>
             <div class="app-viewport">
-              <div id="page"><img id="screen" alt="" draggable="false" fetchpriority="high"><div id="places"></div></div>
+              <div id="page"><img id="screen" alt="" draggable="false" fetchpriority="high"><div id="places"></div><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
               <video id="movie" hidden playsinline controls preload="none" muted></video>
               <div id="launcher" hidden></div>
             </div>
