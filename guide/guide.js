@@ -2,6 +2,19 @@
 (() => {
   const $ = selector=>document.querySelector(selector);
   const root=document.documentElement;
+  // Some on-screen keyboards resize only the visual viewport. Leave pinch zoom alone.
+  const visual=window.visualViewport;
+  if(visual){
+    const fitKeyboard=()=>{
+      const typing=document.activeElement?.matches('input,textarea,select');
+      if(typing&&visual.scale===1&&visual.height<innerHeight-90){
+        root.style.setProperty('--keyboard-space',Math.floor(visual.height)+'px');
+      }else root.style.removeProperty('--keyboard-space');
+    };
+    visual.addEventListener('resize',fitKeyboard);
+    document.addEventListener('focusin',fitKeyboard);
+    document.addEventListener('focusout',()=>requestAnimationFrame(fitKeyboard));
+  }
   const names={
     management:'واو للإدارة|WOW Management|WOW Yönetim|WOW Gestion|WOW Управление',
     chat:'واو شات|WOW Chat|WOW Sohbet|WOW Chat|WOW Чат',
@@ -64,6 +77,41 @@
     path.setAttribute('d',paths[name]);svg.append(path);return svg;
   }
   const appIcon=name=>name==='chat'?'/wow/chat.webp':'/'+name+'/icon-192.png';
+  // Keep one set of links and inputs; compact screens open the same controls in a sheet.
+  const reader=$('#reader'),browse=$('#browse');
+  const compactLayout=matchMedia('(max-width:970px), (max-height:600px)');
+  const singlePane=matchMedia('(max-width:719px), (max-height:600px)');
+  const compactHeader=matchMedia('(max-width:820px)');
+  const slots=['aside','.copy','.pager','.brand','.share','[data-action=motion]'].map(selector=>{
+    const node=$(selector),anchor=document.createComment(selector);
+    node.before(anchor);
+    return {node,anchor};
+  });
+  function layout(){
+    const compact=compactLayout.matches;
+    if(reader.open)reader.close();
+    browse.hidden=!compact;
+    slots.forEach(({node,anchor},i)=>{
+      const inside=i===0?compact:i<3?singlePane.matches:compactHeader.matches;
+      if(inside)(i<3?reader:$('.reader-tools')).append(node);
+      else anchor.after(node);
+    });
+    live.coach.update();
+  }
+  for(const mq of [compactLayout,singlePane,compactHeader])mq.addEventListener('change',layout);
+  browse.onclick=()=>{
+    toggleTour(false);
+    reader.showModal();
+    reader.scrollTop=0;
+  };
+  $('#reader .dismiss').onclick=()=>reader.close();
+  reader.addEventListener('click',e=>{
+    if(e.target===reader){
+      const r=reader.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)reader.close();
+    }
+    if(e.target.closest('.share,#sendDemo,#play,#next,#topics a'))reader.close();
+  },true);
   function navigation() {
     root.lang=lang; root.dir=lang==='ar'?'rtl':'ltr';root.dataset.current=app;
     const download=(source&&app!=='management'?'https://markrobot.wowfurniture.com.tr/wow/':'/')+'?lang='+lang+'#'+app;
@@ -85,6 +133,13 @@
     });
     $('#icon').src=appIcon(app);
     phoneLabels();
+    set('#browse span','الدليل|Guide|Rehber|Guide|Гид');
+    browse.title=browse.querySelector('span').textContent;
+    browse.setAttribute('aria-label',browse.title);
+    set('#readerTitle','دليل الاستخدام|User guide|Kullanım kılavuzu|Guide d’utilisation|Руководство');
+    const dismiss=$('#reader .dismiss');
+    dismiss.title=text('إغلاق|Close|Kapat|Fermer|Закрыть');
+    dismiss.setAttribute('aria-label',dismiss.title);
     $('#title').textContent=name;
     set('#category','دليل الاستخدام|User guide|Kullanım kılavuzu|Mode d’emploi|Руководство');
     $('#topics').setAttribute('aria-label',$('#category').textContent+' · '+name);
@@ -168,6 +223,7 @@
   }
   function openLauncher(mode){
     toggleTour(false);
+    media.minimize();
     live.close(false);
     endTransition();
     panel.hidden=true;
@@ -208,6 +264,7 @@
   }
   function stepBack(){
     toggleTour(false);
+    if(media.minimize())return;
     if(!launcher.hidden){resumeScreen();return}
     if(live.close())return;
     const previous=trail.pop();
@@ -227,6 +284,7 @@
     tour.setAttribute('aria-pressed',String(playing));
     tour.querySelector('span').textContent=text(playing?'إيقاف الجولة|Pause tour|Durdur|Pause|Остановить':'تشغيل الجولة|Start tour|Turu başlat|Visite guidée|Начать обзор');
     tour.querySelector('path').setAttribute('d',playing?'M7 5h3v14H7zm7 0h3v14h-3Z':'M7 4v16l13-8Z');
+    tour.setAttribute('aria-label',tour.querySelector('span').textContent);
     tour.classList.remove('running');
     if(active){
       void tour.offsetWidth;tour.classList.add('running');
@@ -235,7 +293,8 @@
   }
 
   const sendButton=$('#sendDemo');
-  const live=WowGuide.create({panel,navigate:visit,back:stepBack,icon,pause:()=>{if(playing)toggleTour(false)},
+  const media=createGuidePlayer({viewport,panel,launcher,icon,text,onReturn:()=>live.coach.update(),pause:()=>toggleTour(false)});
+  const live=WowGuide.create({panel,media,navigate:visit,back:stepBack,icon,pause:()=>{if(playing)toggleTour(false)},
     action(label,id){
       sendButton.hidden=!label;
       sendButton.querySelector('span').textContent=label||'';
@@ -244,8 +303,7 @@
   });
   sendButton.onclick=()=>{
     toggleTour(false);resumeScreen();
-    live.shortcut();
-    glass.scrollIntoView({block:'nearest'});
+    media.minimize();live.shortcut();
   };
   let animation;
   function endTransition(){animation?.cancel();animation=null}
@@ -276,7 +334,7 @@
     resumeScreen();
     if(!auto)toggleTour(false);
     const dest=href(target,id);
-    if(app===target&&id===topics[current].id){live.close();return}
+    if(app===target&&id===topics[current].id){media.minimize();live.close();return}
     if(!back){
       trail.push({app,id:topics[current].id});
       if(trail.length>40)trail.shift();
@@ -308,7 +366,7 @@
   });
   glass.addEventListener('pointerdown',e=>{
     press=null;
-    if(!e.isPrimary||live.open()||!launcher.hidden||!viewport.contains(e.target)||e.target.closest('button,select,label,input,textarea,a'))return;
+    if(!e.isPrimary||e.target.closest('#guidePlayer')||live.open()||!launcher.hidden||!viewport.contains(e.target)||e.target.closest('button,select,label,input,textarea,a'))return;
     press=[e.clientX,e.clientY];
   });
   glass.addEventListener('pointercancel',()=>{press=null});
@@ -326,7 +384,7 @@
     const id=link.hash.slice(1)||guides[name][0].id;
     const fromBottom=link.id==='next';
     visit(name,id,fromBottom||name!==app||topics.findIndex(t=>t.id===id)>=current?1:-1);
-    if(fromBottom){question.focus({preventScroll:true});$('figure').scrollIntoView({block:'nearest'})}
+    if(fromBottom)(singlePane.matches?glass:question).focus({preventScroll:true});
   });
   function stopWhenHidden(){toggleTour(false);endTransition()}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWhenHidden()});
@@ -344,6 +402,8 @@
   reduced.addEventListener?.('change',stopWhenHidden);
   function display(direction=0,hash=location.hash){
     ++revision;
+    media.minimize();
+    media.translate();
     live.dispose();
     resumeScreen();
     const found=topics.findIndex(t=>t.id===hash.slice(1));
@@ -380,7 +440,9 @@
     $('#next span').textContent=text('التالي|Next|Sonraki|Suite|Далее')+' · '+next.rows[language][0];
     $('main').hidden=false;
     live.coach.update();
+    $('.meter').style.transform='scaleX('+((current+1)/topics.length)+')';
     const content=$('.copy');
+    content.scrollTop=0;
     content.classList.remove('enter');
     void content.offsetWidth;
     content.classList.add('enter');
@@ -398,9 +460,8 @@
     }
   };
   $('#play').onclick=()=>{
-    toggleTour(false);resumeScreen();live.close(false);
+    toggleTour(false);media.minimize();resumeScreen();live.close(false);
     $('#page .reward .primary')?.click();
-    glass.scrollIntoView({block:'nearest'});
   };
   $('#gain').oninput=()=>{toggleTour(false);calculate()};
   function selectLanguage(next){
@@ -411,9 +472,10 @@
     toggleTour(false);previousUrl=location.href;navigation();display(0,'#'+topics[current].id);
     if(mode)openLauncher(mode);
   }
+  $('#coachToggle').addEventListener('click',()=>media.minimize());
   const renderCommands=guideCommands({text,selectLanguage,onPause:stopWhenHidden,
     topics:()=>topics,current:()=>current,app:()=>app});
-  navigation();display();
+  layout();navigation();display();
   syncUrl(href(app,topics[current].id),true);
   previousUrl=location.href;
 })();

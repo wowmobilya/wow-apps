@@ -8,8 +8,8 @@
 
   WowGuide.register('showroom', ({id,s,t,el,button,go,refresh,popup,close,toast,lang,money,body}) => {
     const products = [
-      {code:'606', name:t('أريكة مودرن|Modern sofa|Modern kanepe|Canapé moderne|Современный диван'), image:'wow-sofa-villa', prices:{A:450,B:410}},
-      {code:'608', name:t('طقم أريكة وصالون|Living room set|Salon takımı|Ensemble salon|Комплект для гостиной'), image:'gallery', prices:{A:1250,B:980,C:910}}
+      {code:'606', name:t('أريكة مودرن|Modern sofa|Modern kanepe|Canapé moderne|Современный диван'), image:'wow-sofa-villa', width:1600, height:1000, prices:{A:450,B:410}},
+      {code:'608', name:t('طقم أريكة وصالون|Living room set|Salon takımı|Ensemble salon|Комплект для гостиной'), image:'gallery', width:1152, height:768, prices:{A:1250,B:980,C:910}}
     ];
     const buyers = [t('دار الورد|Rose House|Gül Evi|Maison Rose|Дом роз'), t('بيت النور|Light House|Işık Evi|Maison Lumière|Дом света')];
     const catalog = t('المنتجات|Products|Ürünler|Produits|Товары');
@@ -35,7 +35,7 @@
     const hint = text => el('p',{class:'small muted'},text);
     const strong = text => el('strong',{},text);
     const heading = text => el('h3',{},text);
-    const photo = p => el('img',{src:'showroom/'+p.image+'.webp',alt:p.name});
+    const photo = p => el('img',{src:'showroom/'+p.image+'.webp',width:p.width,height:p.height,alt:p.name});
     const badge = text => el('span',{class:'pill'},text);
     const amount = (n,unit='USD') => el('bdi',{class:'price'},money(n,unit));
     const choices = (items,selected,set) => items.map(([value,label])=>{

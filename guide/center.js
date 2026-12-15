@@ -2,28 +2,12 @@
 // Keep the download centre's commands, but share a guide topic rather than an installer.
 function guideCommands({text,selectLanguage,onPause,topics,current,app}) {
   const $=s=>document.querySelector(s),root=document.documentElement;
-  const language=$('#locale'),motion=$('[data-action=motion]'),share=$('header .share');
+  const language=$('#locale'),motion=$('[data-action=motion]'),share=$('.share');
   const dialog=$('dialog'),body=dialog.querySelector('.inside'),close=dialog.querySelector('.dismiss');
   const label='لغة الصفحة|Page language|Sayfa dili|Langue de la page|Язык страницы';
   const shareName='مشاركة|Share|Paylaş|Partager|Поделиться';
   let qrData,epoch=0;
   const title=(el,name)=>{el.title=name;el.setAttribute('aria-label',name)};
-  const meter=$('.meter');
-  let pending=false;
-  function progress(){
-    if(pending)return;
-    pending=true;
-    requestAnimationFrame(()=>{
-      const range=root.scrollHeight-root.clientHeight;
-      const value=range>0?Math.min(1,Math.max(0,scrollY/range)):0;
-      meter.style.transform='scaleX('+value+')';
-      pending=false;
-    });
-  }
-  window.addEventListener('scroll',progress,{passive:true});
-  window.addEventListener('resize',progress,{passive:true});
-  if(window.ResizeObserver)new ResizeObserver(progress).observe(document.body);
-  progress();
   function motionLabel(){
     const paused=root.dataset.wfMotion==='reduced';
     title(motion,text(paused?'تشغيل الحركة|Resume motion|Hareketi başlat|Activer les animations|Включить анимацию':'إيقاف الحركة|Pause motion|Hareketi durdur|Désactiver les animations|Остановить анимацию'));

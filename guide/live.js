@@ -44,7 +44,7 @@ const WowGuide = (() => {
     return node;
   }
 
-  function create({panel,navigate,back,pause,icon,action}) {
+  function create({panel,navigate,back,pause,icon,action,media}) {
     const top=el('div',{class:'sim-top'}), body=el('div',{id:'screen',tabindex:'-1'});
     const tabs=el('div',{class:'sim-tabs'}), notice=el('div',{class:'sim-toast',role:'status'});
     const sheet=el('div',{class:'sim-overlay',hidden:true});
@@ -92,7 +92,7 @@ const WowGuide = (() => {
       }
     });
     for(const type of ['pointerdown','focusin','input']) panel.addEventListener(type,pause);
-    function reset(){states.clear();refresh(true);coach.restart();toast(context.t('بدأت تجربة جديدة|Demo reset|Demo sıfırlandı|Démo réinitialisée|Пример сброшен'))}
+    function reset(){media.stop();states.clear();refresh(true);coach.restart();toast(context.t('بدأت تجربة جديدة|Demo reset|Demo sıfırlandı|Démo réinitialisée|Пример сброшен'))}
     function menu(){
       const {topics,t,language,app,id}=context;
       const s=state(app);
@@ -124,7 +124,7 @@ const WowGuide = (() => {
         navigate(target,key);
       };
       external=null;
-      const content=apps.get(app)({...context,el,button,glyph,go,refresh:()=>refresh(),s,state,icon,menu,
+      const content=apps.get(app)({...context,el,button,glyph,go,media,refresh:()=>refresh(),s,state,icon,menu,
         popup,close:()=>close(),toast,body,onLeave:fn=>{end=fn},shortcut:(label,fn)=>{external=fn;action(label,id)}});
       if(!external)action(null,id);
       body.replaceChildren(content);

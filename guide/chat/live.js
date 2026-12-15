@@ -8,12 +8,13 @@ WowGuide.register('chat', ctx=>{
   const msg=value=>el('p',{class:'muted small'},value);
   const count=n=>n.toLocaleString(lang);
   const dollar=n=>ctx.money(n,'USD');
-  const people=[
-    t('سامر حسن|Samer Hassan|Samer Hassan|Samer Hassan|Самер Хасан'),
-    t('يوسف علي|Yusuf Ali|Yusuf Ali|Youssef Ali|Юсуф Али'),
-    t('عمر نور|Omar Nour|Ömer Nur|Omar Nour|Омар Нур'),
-    t('أحمد خالد|Ahmed Khaled|Ahmed Halid|Ahmed Khaled|Ахмед Халед')
+  const contacts=[
+    'سامر حسن|Samer Hassan|Samer Hassan|Samer Hassan|Самер Хасан',
+    'يوسف علي|Yusuf Ali|Yusuf Ali|Youssef Ali|Юсуф Али',
+    'عمر نور|Omar Nour|Ömer Nur|Omar Nour|Омар Нур',
+    'أحمد خالد|Ahmed Khaled|Ahmed Halid|Ahmed Khaled|Ахмед Халед'
   ];
+  const people=contacts.map(t);
   const avatar=i=>el('span',{class:'avatar tone'+i,'aria-hidden':true},people[i].split(' ').map(x=>x[0]).join(''));
   const person=(i,detail)=>block('person',avatar(i),block('identity',el('strong',{},people[i]),detail&&msg(detail)));
   const all=t('الكل|All|Tümü|Toutes|Все');
@@ -156,21 +157,11 @@ WowGuide.register('chat', ctx=>{
       if(!input.value.trim()){input.value=preset;s.drafts[peer]=undefined;syncComposer();input.focus();return}
       submit();
     });
-    function call(isVideo){
-      let muted=false,camera=isVideo;
-      const status=msg('');
-      const mute=button('',()=>{muted=!muted;update()},'soft');
-      const cam=button('',()=>{camera=!camera;update()},'soft');
-      const preview=block('call-preview',avatar(peer));
-      function update(){
-        mute.replaceChildren(icon('mic'),t(muted?'تشغيل الصوت|Unmute|Sesi aç|Réactiver|Включить звук':'كتم|Mute|Sessiz|Couper|Без звука'));
-        cam.replaceChildren(icon('video'),t(camera?'أوقف الفيديو|Video off|Kapat|Sans vidéo|Выкл. видео':'شغّل الفيديو|Video on|Aç|Avec vidéo|Вкл. видео'));
-        status.textContent=t('مكالمة تجريبية|Simulated call|Örnek arama|Appel simulé|Демо-звонок')+(muted?' · '+t('مكتوم|Muted|Sessiz|Micro coupé|Без звука'):'');
-        preview.replaceChildren(camera?sofa():avatar(peer));
-      }
-      update();
-      popup(people[peer],preview,status,block('grid2',mute,cam),button(t('إنهاء|End call|Bitir|Raccrocher|Завершить'),close,'danger','call'));
+    function call(camera){
+      stopAudio();close();
+      ctx.media.start({name:contacts[peer],camera});
     }
+    const clip=t('عرض فيديو الأريكة|View sofa video|Kanepe videosu|Vidéo du canapé|Видео дивана');
     const attach=()=>popup(photo,sofa(),button(send,()=>add({kind:'photo'}),'primary','send'));
     const emojis=()=>popup(t('تعابير|Emoji|Emojiler|Émojis|Эмодзи'),block('grid3',['🙂','👍','👏','🤝','😊','🎉'].map(face=>button(face,()=>{
       input.value=(input.value+face).slice(0,300);s.drafts[peer]=input.value;syncComposer();close();input.focus();
@@ -185,7 +176,7 @@ WowGuide.register('chat', ctx=>{
         const q=field.value.trim().toLocaleLowerCase(lang);
         const matches=[...chat.querySelectorAll('.bubble:not(.dots)')].filter(node=>node.textContent.toLocaleLowerCase(lang).includes(q));
         rows.replaceChildren(...matches.map(node=>button(node.firstElementChild.textContent||photo,()=>{
-          close();node.scrollIntoView({block:'nearest'});node.classList.add('found');
+          close();chat.scrollTop+=node.getBoundingClientRect().top-chat.getBoundingClientRect().top;node.classList.add('found');
           setTimeout(()=>node.classList.remove('found'),1600);
         },'soft')));
         if(!matches.length)rows.append(msg(none));
@@ -198,7 +189,7 @@ WowGuide.register('chat', ctx=>{
     const result=block('thread',block('chat-head',button(person(peer,t('متصل|Online|Çevrimiçi|En ligne|В сети')),
       ()=>popup(people[peer],person(peer),button(voice,()=>call(false),'soft','call'),button(video,()=>call(true),'soft','video')),'contact','','identity'),
       glyph(video,()=>call(true),'video'),glyph(voice,()=>call(false),'call')),chat,
-      block('composer',block('row',glyph(searchLabel,find,'search'),glyph(photo,attach,'camera'),glyph(t('تعابير|Emoji|Emoji|Émojis|Эмодзи'),emojis,'smile')),
+      block('composer',block('row',glyph(searchLabel,find,'search'),glyph(photo,attach,'camera'),glyph(clip,()=>{stopAudio();ctx.media.start({camera:true})},'play'),glyph(t('تعابير|Emoji|Emoji|Émojis|Эмодзи'),emojis,'smile')),
         block('row',input,sendButton,voiceButton)));
     paint();requestAnimationFrame(()=>{chat.scrollTop=chat.scrollHeight});
     return result;

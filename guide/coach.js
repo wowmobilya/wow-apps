@@ -15,7 +15,6 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
   const hand=icon('check');
   hand.querySelector('path').setAttribute('d','M7 13V4a2 2 0 0 1 4 0v6-2a1.8 1.8 0 0 1 3.6 0v2a1.8 1.8 0 0 1 3.6 0v1a1.8 1.8 0 0 1 3.6.4v3c0 3-1.4 5.5-3 7.6H10l-7-8a2 2 0 0 1 2.8-2.8L7 13Z');
   finger.append(hand);panel.append(finger);
-  let follow=false;
   let context,steps=[],index=0,active,target,enabled=true,frame=0,positionFrame=0,force=false;
   const dismiss={key:'dismiss',copy:'أغلق هذه النافذة لمتابعة الشرح.|Close this panel to resume.|Devam etmek için pencereyi kapatın.|Fermez pour continuer le guide.|Закройте окно, чтобы продолжить.'};
   const onSheet=new Set(['dismiss','permission-0','permission-1','permission-2','confirm-request','confirm-policy','commit-points','reason','request-renewal','save-access','report-item','payments','pdf','save-invoice']);
@@ -53,29 +52,6 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
     finger.style.top=100*Math.min(base.height-size,y-base.top)/base.height+'%';
   }
   function reposition(){if(!positionFrame)positionFrame=requestAnimationFrame(position)}
-  // On a short screen the next target may be below the visible part of the phone.
-  // Follow explicit actions only. Opening a page or browsing text never moves it.
-  function reveal(){
-    if(!visible(target))return;
-    const view=window.visualViewport,offset=view?.offsetTop||0;
-    const header=document.querySelector('header'),style=getComputedStyle(header);
-    const overlap=style.position==='sticky'?header.offsetHeight+parseFloat(style.top):0;
-    const top=Math.max(offset,overlap)+6,end=offset+(view?.height||innerHeight);
-    const phone=panel.closest('#media').getBoundingClientRect();
-    // When the whole phone fits, keep the same view throughout the lesson.
-    if(phone.height<=end-top-6){
-      if(phone.top<top-1||phone.bottom>end-5){
-        window.scrollBy({top:phone.top-top-(end-6-top-phone.height)/2,behavior:'instant'});
-      }
-      return;
-    }
-    const bottom=end-20;
-    const box=target.getBoundingClientRect(),hint=bar.getBoundingClientRect();
-    const start=box.bottom-hint.top<bottom-top?hint.top:box.top;
-    if(box.bottom>bottom||start<top){
-      window.scrollBy({top:box.bottom>bottom?box.bottom-bottom:start-top,behavior:'instant'});
-    }
-  }
   function unmark(){
     target?.classList.remove('lesson-target');
     target?.removeAttribute('aria-describedby');
@@ -101,6 +77,7 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
   }
   function render(){
     frame=0;
+    if(panel.inert)return;
     if(!context||!enabled||panel.hidden||!panel.getClientRects().length){
       bar.hidden=true;unmark();return;
     }
@@ -167,18 +144,17 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
     if(target && (changed||force))fit(target);
     force=false;
     position();
-    if(follow)reveal();
-    follow=false;
   }
   function update(){
     if(!frame)frame=requestAnimationFrame(render);
   }
   function setEnabled(value){
     enabled=value;
-    if(!enabled){bar.hidden=true;unmark();follow=false}
+    if(!enabled){bar.hidden=true;unmark()}
     const {t}=context;
     toggle.setAttribute('aria-pressed',String(enabled));
-    toggle.querySelector('span').textContent=t(enabled?'إخفاء الخطوات|Hide steps|Adımları gizle|Masquer les étapes|Скрыть шаги':'أرشدني|Guide me|Bana göster|Me guider|Подсказки');
+    toggle.title=toggle.querySelector('span').textContent=t(enabled?'إخفاء الخطوات|Hide steps|Adımları gizle|Masquer les étapes|Скрыть шаги':'أرشدني|Guide me|Bana göster|Me guider|Подсказки');
+    toggle.setAttribute('aria-label',toggle.title);
     hide.title=t('إخفاء الشرح|Hide hints|İpuçlarını gizle|Masquer les conseils|Скрыть подсказки');
     hide.setAttribute('aria-label',hide.title);
     force=true;update();
@@ -195,7 +171,7 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
   }
   function dismissed(){
     if(active?.key==='dismiss'&&active!==dismiss){
-      index++;active=null;unmark();follow=true;
+      index++;active=null;unmark();
     }
   }
   function event(e){
@@ -214,7 +190,7 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
       if(active.valid&&!active.valid(node)){update();return}
       active.used=true;index++;
     }
-    active=null;unmark();follow=true;update();
+    active=null;unmark();update();
   }
   for(const type of ['click','input','change','keydown']){
     panel.addEventListener(type,e=>{
@@ -235,11 +211,11 @@ function createCoach({panel,sheet,el,icon,pause,close,state}){
   window.addEventListener('resize',reposition);
   document.fonts?.ready.then(update);
   hide.onclick=()=>{pause();setEnabled(false);toggle.focus({preventScroll:true})};
-  toggle.onclick=()=>{pause();follow=!enabled;setEnabled(!enabled)};
+  toggle.onclick=()=>{pause();setEnabled(!enabled)};
   prompt.onclick=()=>{
     pause();
     if(index>=steps.length)restart();
-    else{follow=true;force=true;update()}
+    else{force=true;update()}
   };
   return {start,update,restart,dismissed};
 }

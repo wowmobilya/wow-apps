@@ -1,6 +1,6 @@
 /* WOW download centre header and language dialog. Navigation styles are scoped to .suite. */
-:root{--head:84px;--guide-overlap:var(--head)}
-header{position: sticky; top: 0px; z-index: 5; background: rgba(255, 255, 255, 0.97); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top);}
+:root{--head:66px}
+header{position:relative; z-index: 5; background: rgba(255, 255, 255, 0.97); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top);}
 .bar{min-height: calc(var(--head) - 1px); max-width: 1720px; padding: 10px max(4vw,env(safe-area-inset-right),env(safe-area-inset-left)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: auto;}
 .brand{justify-self: start; gap: 18px;}
 .brand img{width: 100px; height: auto; filter: none;}
@@ -34,7 +34,6 @@ nav:where(.suite) a{padding-inline: 12px;}
 .brand img{width: 80px;}
 .brand span{display: block; font-size: 12px; padding-inline-start: 10px;}
 .share{min-height: 44px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px 7px; font-size: 12px;}
-header{position: sticky; top: 0px;}
 nav:where(.suite){order: 3; width: 100%; display: grid; grid-template-columns: 1fr 1.22fr 1.1fr; gap: 2px;}
 nav:where(.suite) a{font-size: clamp(11px, 3.3vw, 14px); gap: 5px; padding: 4px 0px;}
 nav:where(.suite) svg{width: 18px;}
@@ -71,10 +70,6 @@ dialog .inside{min-height: 0px; overflow: auto; overscroll-behavior: contain; pa
 @media (max-width: 440px){
 dialog{padding: 16px; border-radius: 26px;}
 dialog h2{font-size: 17px;}
-}
-@media (max-width: 820px) and (max-height: 870px){
-:root{--guide-overlap:calc(var(--head) - 57px)}
-header{top: -57px;}
 }
 .language{display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgb(255, 255, 255); border: 1px solid var(--line); border-radius: 16px; position: relative; min-height: 44px; min-width: 70px; color: var(--brand); font-size: 13px; font-weight: 650;}
 .language img, .inside .language-list img{box-shadow: rgba(20, 46, 70, 0.082) 0px 0px 0px 1px, rgba(22, 62, 64, 0.07) 0px 2px 5px; object-fit: cover; flex-shrink: 0; border-radius: 5px;}
@@ -160,7 +155,6 @@ nav.suite a{flex-direction: column; gap: 2px; min-height: 50px;}
 [dir="ltr"] nav.suite svg, nav.suite svg{display: block; width: 19px; height: 19px;}
 nav.suite .short{max-width: 100%; overflow-wrap: anywhere;}
 }
-html{scroll-padding-top:calc(var(--guide-overlap) + env(safe-area-inset-top) + 7px)}
 header svg,dialog svg{stroke-width:1.75}
 html:not([data-wf-motion=reduced]) .icon-play,[data-wf-motion=reduced] .icon-pause{display:none}
 
@@ -184,14 +178,8 @@ dialog .large{max-width:240px;aspect-ratio:1;image-rendering:pixelated}
   .guide-files .back span{display:none}
   #pdf{min-height:44px}
 }
-@media(max-width:820px){:root{--head:118px}}
 @media(max-width:480px){.heading{min-width:0}}
 @media(max-width:365px){#pdf{padding-inline:5px;max-width:112px}.heading img{width:29px;height:29px}}
-@media(max-height:730px){
-  :root{--guide-overlap:0px}
-  header{position:relative;top:0}
-  html{scroll-padding-top:0}
-}
 @media(prefers-reduced-motion:no-preference){
   html:not([data-wf-motion=reduced]) header :is(button,a) svg,html:not([data-wf-motion=reduced]) .dismiss svg{transition:transform .2s cubic-bezier(.2,.8,.24,1)}
   html:not([data-wf-motion=reduced]) header button:active svg{transform:scale(.9)}
@@ -224,4 +212,23 @@ nav.suite [aria-current] .accent{stroke:var(--sun);opacity:1}
   html:not([data-wf-motion=reduced]) header button:hover svg{transform:translateY(-2px)}
   html:not([data-wf-motion=reduced]) #answers summary:hover::after{transform:scale(1.1)}
   .phone-nav button:hover,.options .save:hover{background:var(--wash)}
+}
+
+/* The header consumes one row. The rest of the viewport belongs to the guide. */
+@media(max-width:820px){
+  header :is(.brand,.share,[data-action=motion]){display:none}
+  .bar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:7px;padding:4px max(6px,env(safe-area-inset-right)) 4px max(6px,env(safe-area-inset-left));min-height:0}
+  nav.suite{order:0}
+  nav.suite a,[dir=ltr] nav.suite a{font-size:clamp(10px,2.7vw,13px);gap:3px;line-height:1.15;border-radius:13px;min-height:46px;padding:3px 0;white-space:normal}
+  nav.suite a .short{text-align:center}
+  .language{width:44px;min-width:44px;gap:1px;flex-direction:column;font-size:10px;line-height:1.2;border-radius:13px}
+  .language img{height:14px;width:21px}
+  .reader-tools .brand{margin-inline-end:auto}
+  .reader-tools .brand span{display:none}
+  .reader-tools .share{width:44px;border:1px solid var(--line);font-size:0;gap:0}
+  .reader-tools .share svg{margin:0}
+}
+@media(max-height:600px) and (min-width:821px){.bar{padding-block:3px;min-height:0}}
+@media(prefers-reduced-motion:no-preference){
+  .meter{transition:transform .23s ease-out}
 }
