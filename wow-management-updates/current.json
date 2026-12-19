@@ -1,15 +1,15 @@
 {
   "packageName": "tr.com.wowfurniture.wowmanagement",
-  "versionCode": 24,
-  "versionName": "1.0.23",
-  "sha256": "31707c3d3d00896729fccbd5eb3aeaf2970796b70e0ed50f65efc18d0ecec1e2",
+  "versionCode": 26,
+  "versionName": "1.0.25",
+  "sha256": "dcd3ac0de2f0fffa14a43e0b02f228beac8a3b081ac84fceaaa39b70a64cc215",
   "size": 3735995,
   "notes": {
-    "en": "Open or install apps from Company apps. Share one WOW invitation, check employee access and find permissions by name.",
-    "ar": "افتح البرامج أو نزّلها من «تطبيقات الشركة». شارك دعوة واو واحدة، وراجع حساب الموظف وأجهزته، وابحث عن الصلاحيات بالاسم.",
-    "tr": "Şirket uygulamalarından açın veya yükleyin. Tek WOW daveti paylaşın, çalışan erişimini denetleyin ve izinleri arayın.",
-    "fr": "Ouvrez ou installez les applications de l’entreprise. Partagez une invitation WOW, vérifiez les accès et recherchez les droits.",
-    "ru": "Открывайте и устанавливайте приложения компании. Делитесь одним приглашением WOW, проверяйте доступ сотрудников и находите разрешения по названию."
+    "en": "Keep the employee heading and back action visible in landscape. Return to the team after saving, with separate confirmation for permanent account deletion.",
+    "ar": "بقاء عنوان الموظف والرجوع ظاهرين بالوضع الأفقي. يعود الحفظ إلى الفريق ويتطلب حذف حساب الدخول نهائيًا تأكيدًا مستقلًا.",
+    "tr": "Yatay ekranda başlık ve geri düğmesi görünür kalır. Kayıt sonrası ekibe dönüş ve kalıcı hesap silme için ayrı onay.",
+    "fr": "En paysage, le titre et le retour restent visibles. Retour à l’équipe après enregistrement et confirmation distincte de suppression du compte.",
+    "ru": "В альбомном режиме видны заголовок и кнопка возврата. Возврат в команду после сохранения, отдельное подтверждение удаления учётной записи."
   },
-  "url": "https://markrobot.wowfurniture.com.tr/wow-management-updates/releases/wow-management-24.apk"
+  "url": "https://markrobot.wowfurniture.com.tr/wow-management-updates/releases/wow-management-26.apk"
 }

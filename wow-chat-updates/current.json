@@ -1,14 +1,14 @@
 {
   "packageName": "tr.com.wowfurniture.wowchat",
-  "versionCode": 53,
-  "versionName": "1.0.52",
-  "size": 17429088,
-  "sha256": "e85306be46417db9d3aa1a4fffe5b1692898cd775a83b9b5a3a19754d7f98109",
+  "versionCode": 55,
+  "versionName": "1.0.54",
+  "size": 17986144,
+  "sha256": "abcfcca82b7401d715350dd5441f507327aed275fdfb093be2f3331f7915c247",
   "notes": {
-    "en": "Confirm your WOW invitation in Chat, then open the other permitted apps on this phone within ten minutes.",
-    "ar": "أكّد دعوة واو في الشات، ثم افتح التطبيقات الأخرى المسموحة على الهاتف نفسه خلال عشر دقائق.",
-    "tr": "WOW davetini Sohbet’te onaylayın. Diğer izinli uygulamaları on dakika içinde aynı telefonda açın.",
-    "fr": "Confirmez votre invitation WOW dans le chat, puis ouvrez les autres applications autorisées sur ce téléphone dans les dix minutes.",
-    "ru": "Подтвердите приглашение WOW в чате. В течение десяти минут откройте остальные доступные приложения на этом телефоне."
+    "en": "Updated offline workspace and employee access screens shared across company apps.",
+    "ar": "تحديث ملفات العمل دون اتصال وشاشات وصول الموظف المشتركة بين تطبيقات الشركة.",
+    "tr": "Çevrimdışı çalışma dosyaları ve ortak çalışan erişim ekranları güncellendi.",
+    "fr": "Espace hors ligne et écrans d’accès des employés communs aux applications mis à jour.",
+    "ru": "Обновлены автономные ресурсы и общие экраны доступа сотрудников."
   }
 }
