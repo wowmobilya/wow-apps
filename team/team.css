@@ -12,7 +12,7 @@ body{
 }
 header,li,.actions,aside,button,a{display:flex;align-items:center;gap:12px}
 header{justify-content:space-between;margin-block-end:clamp(18px,6vh,62px)}
-.brand{font-size:1.5rem;letter-spacing:-.06em;font-weight:900;color:var(--brand)}
+.brand{display:block;object-fit:contain;background:transparent;padding:2px 4px}
 h1{font-size:clamp(1.55rem,4vw,2.3rem);letter-spacing:-.02em}
 #instructions{color:var(--muted);margin-block:6px 20px;max-inline-size:50rem;line-height:1.85}
 ul{display:grid;grid-template-columns:minmax(0,1fr);padding:0;gap:12px;list-style:none}
@@ -45,6 +45,7 @@ aside svg{margin-block-start:3px;color:var(--brand)}
   h2{font-size:1.1rem}
 }
 @media(prefers-color-scheme:dark){
+  .brand{filter:brightness(0) invert(1)}
   :root{--brand:#80dfc8;--ink:#effaf9;--muted:#bdd2d3;--faint:#143c37;--line:#304449;--paper:#16252a;--base:#0c181b}
   li[data-app=accounting]{--brand:#b7cde7;--faint:#28374b}
   li[data-app=showroom]{--brand:#9bdcf2;--faint:#1c3944}
