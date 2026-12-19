@@ -1,15 +1,15 @@
 {
   "packageName": "tr.com.wowfurniture.wowmanagement",
-  "versionCode": 26,
-  "versionName": "1.0.25",
-  "sha256": "dcd3ac0de2f0fffa14a43e0b02f228beac8a3b081ac84fceaaa39b70a64cc215",
+  "versionCode": 28,
+  "versionName": "1.0.27",
+  "sha256": "a7560fd4ba33b1a4496b964e44a30bb5d6ad403434c52704a6f52b995939f808",
   "size": 3735995,
   "notes": {
-    "en": "Keep the employee heading and back action visible in landscape. Return to the team after saving, with separate confirmation for permanent account deletion.",
-    "ar": "بقاء عنوان الموظف والرجوع ظاهرين بالوضع الأفقي. يعود الحفظ إلى الفريق ويتطلب حذف حساب الدخول نهائيًا تأكيدًا مستقلًا.",
-    "tr": "Yatay ekranda başlık ve geri düğmesi görünür kalır. Kayıt sonrası ekibe dönüş ve kalıcı hesap silme için ayrı onay.",
-    "fr": "En paysage, le titre et le retour restent visibles. Retour à l’équipe après enregistrement et confirmation distincte de suppression du compte.",
-    "ru": "В альбомном режиме видны заголовок и кнопка возврата. Возврат в команду после сохранения, отдельное подтверждение удаления учётной записи."
+    "en": "Launch controls fit small phones. Employee access on one page, furniture fair countdowns and 75 Arabic planning tools in WOW Robot.",
+    "ar": "رتّبنا أزرار الفتح للهواتف الصغيرة. إضافة الموظف في صفحة واحدة وعدّاد معارض الأثاث و٧٥ أداة عربية لتخطيط الفريق في واو روبوت.",
+    "tr": "Küçük ekranlara uygun düğmeler. Tek sayfada çalışan ekleme, mobilya fuarı sayacı ve 75 Arapça planlama aracı.",
+    "fr": "Boutons adaptés aux petits écrans, accès employé sur une page, décompte des salons et 75 outils en arabe.",
+    "ru": "Кнопки для небольших экранов, доступ сотрудника на одной странице, отсчёт до выставок и 75 инструментов на арабском."
   },
-  "url": "https://markrobot.wowfurniture.com.tr/wow-management-updates/releases/wow-management-26.apk"
+  "url": "https://markrobot.wowfurniture.com.tr/wow-management-updates/releases/wow-management-28.apk"
 }

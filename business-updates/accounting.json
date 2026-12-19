@@ -1,16 +1,16 @@
 {
   "packageName": "tr.com.wowfurniture.markaccounting",
-  "versionName": "1.0.68",
-  "versionCode": 69,
-  "sha256": "7d8eb72486c11dd62cfd8860fd28c170ebc22c4f341284a8fe0c7e428c18ff82",
-  "size": 97979069,
-  "url": "/business-updates/releases/mark-accounting-69.apk",
+  "versionName": "1.0.70",
+  "versionCode": 71,
+  "sha256": "b1f2e5960ed9bbb258ace4f21a450303384ebfd51f17ebf3a453f68fd6b26db3",
+  "size": 98065145,
+  "url": "/business-updates/releases/mark-accounting-71.apk",
   "channel": "test",
   "notes": {
-    "en": "Record advances, reserve an amount or days of pay and confirm the final payout from the employee card. Clearer selections and statement settings. Search longer lists and spot your selection. Choose the month and year before confirming the date.",
-    "ar": "سجّل سلفة من بطاقة الموظف أو احجز مبلغًا أو أجر أيام، وراجع الأمانات عند الاستقالة أو إنهاء الخدمة قبل تأكيد الصرف. تحديد أوضح وإعدادات محسّنة لكشف الحساب. ابحث في القوائم الطويلة وتعرّف إلى اختيارك بعلامة واضحة. اختر السنة والشهر ثم أكّد التاريخ.",
-    "tr": "Çalışan kartında avans kaydı, tutar veya gün üzerinden emanet ve işten ayrılırken onaylı ödeme. Seçimler ve ekstre ayarları daha net. Uzun listelerde arama yapın ve seçiminizi görün. Tarihi onaylamadan önce yıl ve ayı seçin.",
-    "fr": "Enregistrez les avances, réservez une somme ou des jours de salaire et confirmez le versement au départ. Sélection et réglages du relevé plus clairs. Recherchez dans les longues listes et repérez votre choix. Choisissez le mois et l’année avant de valider la date.",
-    "ru": "В карточке сотрудника можно выдать аванс, отложить сумму или оплату за дни и подтвердить выплату при увольнении. Уточнены настройки выписки. Поиск по длинным спискам и отметка выбранного варианта. Выберите год и месяц и подтвердите дату."
+    "en": "Open an existing DXF on your device and enter actual CNC sheet counts by model. Employee page, fairs, compact dates and 75 Arabic WOW Robot tools.",
+    "ar": "افتح مخطط DXF الجاهز على جهازك وسجّل عدد ألواح CNC الفعلي لكل موديل. صفحة للموظف ومواعيد المعارض وتقويم مدمج و٧٥ أداة عربية.",
+    "tr": "Cihazınızda DXF açın, modele göre gerçek CNC levha sayısını girin. Çalışan sayfası, fuarlar, takvim ve 75 Arapça araç.",
+    "fr": "Ouvrez un DXF sur votre appareil et saisissez le nombre réel de panneaux par modèle. Fiche employé, salons, calendrier et 75 outils en arabe.",
+    "ru": "Просмотр DXF на устройстве и ввод числа листов для каждой модели. Сотрудники, выставки, календарь и 75 инструментов на арабском."
   }
 }

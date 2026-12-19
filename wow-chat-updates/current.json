@@ -1,14 +1,14 @@
 {
   "packageName": "tr.com.wowfurniture.wowchat",
-  "versionCode": 55,
-  "versionName": "1.0.54",
-  "size": 17986144,
-  "sha256": "abcfcca82b7401d715350dd5441f507327aed275fdfb093be2f3331f7915c247",
+  "versionCode": 57,
+  "versionName": "1.0.56",
+  "size": 18809440,
+  "sha256": "691ca8696b3030b25aca207bc892bb2cf765d23e79a33e7dccb7ca3d510f5f4c",
   "notes": {
-    "en": "Updated offline workspace and employee access screens shared across company apps.",
-    "ar": "تحديث ملفات العمل دون اتصال وشاشات وصول الموظف المشتركة بين تطبيقات الشركة.",
-    "tr": "Çevrimdışı çalışma dosyaları ve ortak çalışan erişim ekranları güncellendi.",
-    "fr": "Espace hors ligne et écrans d’accès des employés communs aux applications mis à jour.",
-    "ru": "Обновлены автономные ресурсы и общие экраны доступа сотрудников."
+    "en": "CNC workers can open DXF locally and enter the sheet count by model. Animated emoji strip, fair countdowns and 75 Arabic drafts to review and copy.",
+    "ar": "لعامل CNC فتح ملف DXF على الجهاز وتسجيل عدد الألواح لكل موديل. شريط رموز متحركة وعدّاد معارض و٧٥ مسوّدة عربية للمراجعة والنسخ.",
+    "tr": "CNC çalışanları DXF açıp modele göre levha sayısını girer. Hareketli emoji, fuar sayacı ve 75 Arapça taslak.",
+    "fr": "Ouverture locale des DXF et saisie du nombre de panneaux par modèle. Émojis animés, décompte des salons et 75 brouillons en arabe.",
+    "ru": "Просмотр DXF и ввод количества листов по моделям. Анимированные эмодзи, выставки и 75 шаблонов на арабском."
   }
 }

@@ -1,16 +1,16 @@
 {
   "packageName": "tr.com.wowfurniture.markshowroom",
-  "versionName": "1.0.64",
-  "versionCode": 65,
-  "sha256": "84b462240c650e6d0ee95656836ec14ddcb44ff84bab288b27cac0bd0beb0127",
-  "size": 97961401,
-  "url": "/business-updates/releases/mark-showroom-65.apk",
+  "versionName": "1.0.66",
+  "versionCode": 67,
+  "sha256": "7db051b01aa679122d33c13158274b232794c890ed2e95248bed1f675b712aaf",
+  "size": 98047481,
+  "url": "/business-updates/releases/mark-showroom-67.apk",
   "channel": "test",
   "notes": {
-    "en": "Clearer statement choices, print preview and a steadier workspace when reduced motion is on. Search longer lists and spot your selection. Choose the month and year before confirming the date.",
-    "ar": "علامة واضحة للقالب المختار في كشف الحساب، ومعاينة للطباعة وثبات أفضل عند تقليل الحركة. ابحث في القوائم الطويلة وتعرّف إلى اختيارك بعلامة واضحة. اختر السنة والشهر ثم أكّد التاريخ.",
-    "tr": "Ekstre şablonları artık daha net. Baskı önizlemesi ve azaltılmış hareket görünümü iyileştirildi. Uzun listelerde arama yapın ve seçiminizi görün. Tarihi onaylamadan önce yıl ve ayı seçin.",
-    "fr": "Modèle de relevé mieux identifié, aperçu avant impression et affichage plus stable en mouvement réduit. Recherchez dans les longues listes et repérez votre choix. Choisissez le mois et l’année avant de valider la date.",
-    "ru": "Чёткая отметка шаблона выписки, предпросмотр печати и стабильный интерфейс при уменьшении движения. Поиск по длинным спискам и отметка выбранного варианта. Выберите год и месяц и подтвердите дату."
+    "en": "Read CNC drawings locally from DXF and enter actual sheets per model. Search fairs, swipe dates and use 75 Arabic tools for quotes and dimensions.",
+    "ar": "عاين مخطط DXF محليًا وسجّل عدد الألواح الفعلي لكل موديل. بحث المعارض وتقويم بالسحب و٧٥ أداة عربية للمقاسات وعروض الأسعار.",
+    "tr": "DXF çizimlerini cihazda inceleyin ve modele göre levha sayısını girin. Fuar arama, kaydırmalı takvim ve 75 Arapça araç.",
+    "fr": "Consultez le DXF en local et saisissez les panneaux utilisés par modèle. Recherche de salons, calendrier tactile et 75 outils en arabe.",
+    "ru": "Локальный просмотр DXF и ввод числа листов по моделям. Поиск выставок, календарь с жестами и 75 инструментов на арабском."
   }
 }
