@@ -1,0 +1,81 @@
+name: Verify and publish WOW Chat 1.0.58
+on:
+  push:
+    branches: [wow-chat-59-release]
+permissions:
+  contents: write
+  pages: write
+concurrency: wow-chat-59-release
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 3
+      - name: Verify the prepared portal and official download
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = dfbe2cd9a3353558b170628ae6caff0778e6aad8
+          test "$(git rev-parse HEAD^^)" = 5139cb57b1530ec16b4b293e09fa5c07d113e917
+          test "$(git diff --name-only HEAD^^ HEAD^)" = "$(printf 'index.html\nwow-chat-updates/current.json')"
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/wow-chat-59.yml
+          python3 - <<'PY'
+          from urllib.request import urlopen
+          from hashlib import sha256
+          from pathlib import Path
+          import json, time
+          site='https://markrobot.wowfurniture.com.tr/'
+          feed='wow-chat-updates/current.json'
+          file='wow-chat-updates/releases/wow-chat-59.apk'
+          spec=json.loads(Path(feed).read_bytes())
+          assert spec['versionCode']==59 and spec['versionName']=='1.0.58'
+          assert spec['packageName']=='tr.com.wowfurniture.wowchat'
+          assert spec['size']==18866784 and spec['sha256']=='2385083737c1d05a2034283d2febe4de898ffb101eb8728a79cdc85320a0bffc'
+          assert all(spec['notes'][lang].strip() for lang in ['en','ar','tr','fr','ru'])
+          html=Path('index.html').read_text()
+          assert site+file in html and spec['sha256'] in html and str(spec['size']) in html
+          assert all(k in html for k in ['download-releases.js','download-guard.js','download-tutor.js'])
+          for i in range(35):
+              try:
+                  url=site+feed+'?build='+str(int(time.time()))
+                  with urlopen(url,timeout=10) as r:
+                      assert r.url==url and json.loads(r.read(65536))==spec
+                  with urlopen(site+file,timeout=50) as r:
+                      assert r.url==site+file and r.status==200
+                      data=r.read(spec['size']+1)
+                  assert len(data)==spec['size'] and sha256(data).hexdigest()==spec['sha256']
+                  print('Verified official feed and APK bytes, size and SHA-256',flush=True)
+                  break
+              except Exception:
+                  if i==34: raise
+                  print('Waiting for the official signed installer',flush=True)
+                  time.sleep(20)
+          PY
+      - name: Publish only the reviewed two-file commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          prev=5139cb57b1530ec16b4b293e09fa5c07d113e917
+          next=dfbe2cd9a3353558b170628ae6caff0778e6aad8
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$current" = "$prev" ]; then
+            git push origin "$next:refs/heads/main"
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          else
+            test "$current" = "$next"
+          fi
+      - name: Verify public portal after publishing
+        run: |
+          set -euo pipefail
+          for n in {1..23}; do
+            if curl -fsS --max-time 10 "https://apps.wowfurniture.com.tr/wow-chat-updates/current.json?verify=59-$n" -o "$RUNNER_TEMP/check.json" && cmp -s "$RUNNER_TEMP/check.json" wow-chat-updates/current.json && curl -fsS --max-time 10 "https://apps.wowfurniture.com.tr/index.html?verify=59-$n" -o "$RUNNER_TEMP/check.html" && cmp -s "$RUNNER_TEMP/check.html" index.html; then
+              echo "Verified public HTML and feed"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
