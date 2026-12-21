@@ -269,3 +269,44 @@
     font-size: 12px;
   }
 }
+
+/* Same palette and touch target as the guide; no motion on the hit area. */
+:is(.fold,.proceed) .open-localized {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: 46px;
+  gap: 1px 8px;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  color: var(--brand);
+  line-height: 1.45;
+  text-align: center;
+  font-size: 14px;
+}
+:is(.fold,.proceed) .open-localized svg {
+  width: 19px;
+  height: 19px;
+}
+:is(.fold,.proceed) .open-localized span {
+  font-size: 12px;
+  font-weight: 500;
+}
+:is(.fold,.proceed) .open-localized:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+:is(.fold,.proceed) .open-localized:active {
+  background: var(--faint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-wf-motion=reduced]) :is(.fold,.proceed) .open-localized svg {
+    transition: transform .14s ease-out;
+  }
+  html:not([data-wf-motion=reduced]) :is(.fold,.proceed) .open-localized:active svg {
+    transform: scale(.9);
+  }
+}

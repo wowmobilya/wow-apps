@@ -8,9 +8,79 @@
   if (!page || !home) return;
   let returningLanguage;
 
+  // An APK cannot inherit browser storage. Only a deliberate tap opens a package.
+  const packages = new Map([
+    ['management', 'wowmanagement'], ['chat', 'wowchat'],
+    ['accounting', 'markaccounting'], ['showroom', 'markshowroom']
+  ]);
+  const copy = {
+    ar: ['بعد التثبيت', 'فتح بالعربية', 'تعذّر فتح التطبيق. ثبّت أحدث نسخة ثم جرّب مجددًا.'],
+    en: ['After installation', 'Open in English', 'Could not open the app. Install the latest version and try again.'],
+    tr: ['Kurulumdan sonra', 'Türkçe aç', 'Uygulama açılamadı. Son sürümü yükleyip tekrar deneyin.'],
+    fr: ['Après installation', 'Ouvrir en français', 'Impossible d’ouvrir l’application. Installez la dernière version et réessayez.'],
+    ru: ['После установки', 'Открыть на русском', 'Не удалось открыть приложение. Установите последнюю версию и повторите попытку.']
+  };
+  const android = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
+  const entryUrl = new URL(location.href);
+  let chosen = entryUrl.searchParams.get('lang')?.toLowerCase().split(/[-_]/)[0] === root.lang;
+  try { chosen ||= localStorage.getItem('wow-download-lang') === root.lang; } catch {}
+  const fallback = entryUrl.searchParams.get('install');
+  if (fallback) {
+    entryUrl.searchParams.delete('install');
+    history.replaceState(history.state, '', entryUrl);
+  }
+  const panels = [];
+  for (const [app, pkg] of packages) {
+    const panel = document.querySelector('main section[data-app="'+app+'"]');
+    if (!panel) continue;
+    const web = [...panel.querySelectorAll('[data-link=phone] a.cta, [data-link=web] a.cta')];
+    const container = panel.querySelector('[data-link=android]');
+    let open, status;
+    if (android && container) {
+      open = document.createElement('a');
+      open.className = 'open-localized';
+      open.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4M9 10l2 2 4-4"/></svg><span></span><strong></strong>';
+      container.append(open);
+      if (fallback === app && root.dataset.current === app) {
+        status = document.createElement('p');
+        status.className = 'hint';
+        status.setAttribute('role', 'status');
+        container.append(status);
+      }
+    }
+    panels.push({app, pkg, web, open, status});
+  }
+
+  function syncLanguage(event) {
+    const lang = root.lang;
+    if (!Object.hasOwn(copy,lang)) return;
+    if (event?.detail === true) chosen = true;
+    const [after, label, retry] = copy[lang];
+    for (const {app, pkg, web, open, status} of panels) {
+      // Leave automatic browser launches free to follow in-app preferences.
+      if (chosen) for (const link of web) {
+        const url = new URL(link.href);
+        url.searchParams.set('lang', lang);
+        link.href = url.href;
+      }
+      if (!open) continue;
+      const back = 'https://apps.wowfurniture.com.tr/?lang='+lang+'&install='+app+'#'+app;
+      open.href = 'intent://apps.wowfurniture.com.tr/open/'+app+'/?lang='+lang+
+        '#Intent;scheme=https;package=tr.com.wowfurniture.'+pkg+
+        ';S.browser_fallback_url='+encodeURIComponent(back)+';end';
+      open.querySelector('span').textContent = after;
+      open.querySelector('strong').textContent = label;
+      if (status) status.textContent = retry;
+    }
+  }
+  syncLanguage();
+  addEventListener('wow:language', syncLanguage);
+
+
   function address(app, lang = root.lang) {
     const url = new URL(location.href);
-    url.searchParams.set('lang',lang);
+    if (chosen) url.searchParams.set('lang',lang);
+    else url.searchParams.delete('lang');
     url.hash = app === home ? '' : app;
     return url;
   }
