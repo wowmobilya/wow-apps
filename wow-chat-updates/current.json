@@ -1,14 +1,14 @@
 {
   "packageName": "tr.com.wowfurniture.wowchat",
-  "versionCode": 84,
-  "versionName": "1.0.83",
-  "size": 19456664,
-  "sha256": "2bb047cb9a404c39c743d0817bcfaaee2068aad9d4868cb7b4288d689eb5a40a",
+  "versionCode": 86,
+  "versionName": "1.0.85",
+  "size": 19403416,
+  "sha256": "9e9525ea5b8e1e96b1f86cf0cb5e0ac5e2fdfecc21cea2c113d3903c5b500f69",
   "notes": {
-    "en": "Open, close or pin the tablet chat list. Access is rechecked when you reconnect. Calls recover from interruptions and release camera effects when closed.",
-    "ar": "افتح قائمة المحادثات أو أغلقها أو ثبّتها على التابلت. يُعاد التحقق من الوصول عند عودة الاتصال، وتتعافى المكالمات من الانقطاع وتتوقف مؤثرات الكاميرا عند الإغلاق.",
-    "tr": "Tablette sohbet listesini açın, kapatın veya sabitleyin. Bağlantı geri geldiğinde erişim doğrulanır. Aramalar yeniden bağlanır, kapanınca kamera efektleri durur.",
-    "fr": "Ouvrez, fermez ou épinglez les discussions sur tablette. L’accès est vérifié à la reconnexion. Les appels se reconnectent et les effets caméra s’arrêtent à la fermeture.",
-    "ru": "На планшете можно открыть, скрыть или закрепить список чатов. При подключении доступ проверяется снова. Звонки восстанавливают связь, при закрытии эффекты камеры отключаются."
+    "en": "On wider touch tablets, rotating the screen keeps chats and the new conversation screen full size. The bottom bar stays available when browsing chats.",
+    "ar": "على شاشات التابلت الأعرض تبقى المحادثات وإضافة محادثة بملء الشاشة عند التدوير، ويظل الشريط السفلي متاحًا في قائمة المحادثات.",
+    "tr": "Geniş dokunmatik tabletlerde ekranı döndürdüğünüzde sohbetler ve yeni sohbet ekranı tam boy kalır. Alt çubuk sohbet listesinde görünür.",
+    "fr": "Sur les tablettes tactiles plus larges, les discussions et la création de conversation restent en plein écran après rotation. La barre du bas reste visible dans la liste.",
+    "ru": "На широких сенсорных планшетах чат и создание беседы остаются на весь экран при повороте. В списке чатов доступна нижняя панель."
   }
 }
